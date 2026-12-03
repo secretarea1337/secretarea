@@ -176,16 +176,83 @@ Choose your operating system:
 ## 🧭 How the Ecosystem Works
 
 ```mermaid
-flowchart TD
-    A["🌌 SecretArea"] --> B["🌐 Web Version"]
-    A --> C["🖥️ Desktop Version"]
-    B --> D["🌍 Browser Experience"]
-    C --> E["🎮 Game Discovery"]
-    C --> F["📥 Download Manager"]
-    C --> G["📊 Hardware Monitor"]
-    C --> H["📚 Personal Library"]
-    C --> I["⚡ Performance Modes"]
-    C --> J["🔄 Auto-Updater"]
+flowchart TB
+    SA(["🌌 SECRETAREA<br/>Unified Gaming Ecosystem"])
+
+    SA --> WEB
+    SA --> DESKTOP
+
+    subgraph WEB["🌐 WEB EXPERIENCE"]
+        direction TB
+        W1["🎮 Game Discovery"]
+        W2["🆓 Free Games & Deals"]
+        W3["💰 Price Comparison"]
+        W4["🔔 Price Alerts"]
+        W5["🏪 Store Explorer"]
+        W6["📰 Gaming Blog"]
+
+        W1 --- W2
+        W2 --- W3
+        W3 --- W4
+        W4 --- W5
+        W5 --- W6
+    end
+
+    subgraph DESKTOP["🖥️ DESKTOP EXPERIENCE"]
+        direction TB
+
+        subgraph DISCOVERY["🎮 DISCOVERY & LIBRARY"]
+            D1["Game Discovery"]
+            D2["Personal Game Library"]
+            D3["Downloads Center"]
+        end
+
+        subgraph DOWNLOADS["📥 DOWNLOAD ENGINE"]
+            DL1["Direct HTTP Downloads"]
+            DL2["MediaFire & MEGA"]
+            DL3["qBittorrent Integration"]
+            DL4["Magnet & Torrent Support"]
+            DL5["Pause · Resume · Cancel"]
+        end
+
+        subgraph SYSTEM["⚙️ SYSTEM & PERFORMANCE"]
+            S1["Hardware Monitor"]
+            S2["CPU · GPU · RAM"]
+            S3["Network & Temperature"]
+            S4["Eco · Balanced · Performance"]
+        end
+
+        subgraph EXPERIENCE["✨ APP EXPERIENCE"]
+            E1["Auto-Updater"]
+            E2["Notification Center"]
+            E3["Themes & Customization"]
+            E4["Multi-language Support"]
+        end
+
+        D3 --> DL1
+        D3 --> DL2
+        D3 --> DL3
+        D3 --> DL4
+        D3 --> DL5
+
+        S1 --> S2
+        S1 --> S3
+        S1 --> S4
+
+        D1 --> D2
+    end
+
+    WEB <-->|"SecretArea Ecosystem"| DESKTOP
+
+    classDef core fill:#7000FF,stroke:#B52CFF,color:#fff,stroke-width:2px
+    classDef web fill:#111827,stroke:#7000FF,color:#fff
+    classDef desktop fill:#111827,stroke:#B52CFF,color:#fff
+    classDef feature fill:#171B2B,stroke:#7000FF,color:#F5F3FF
+
+    class SA core
+    class WEB web
+    class DESKTOP desktop
+    class W1,W2,W3,W4,W5,W6,D1,D2,D3,DL1,DL2,DL3,DL4,DL5,S1,S2,S3,S4,E1,E2,E3,E4 feature
 ```
 
 ---
