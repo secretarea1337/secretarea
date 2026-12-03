@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, Suspense, lazy } from 'react';
+import React, { useEffect, useRef, useState, Suspense, lazy } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { BrowserRouter as Router, Routes, Route, useLocation, useNavigate, Navigate } from 'react-router-dom';
 
@@ -8,13 +8,13 @@ import Footer from './components/Footer';
 import LatestIntelPanel from './components/LatestIntelPanel';
 
 import SecretArea from './pages/SecretArea';
+import DesktopPage from './pages/DesktopPage';
 
 const Disclaimer = lazy(() => import('./pages/Disclaimer'));
 const Profile = lazy(() => import('./pages/Profile'));
 const Settings = lazy(() => import('./pages/Settings'));
 const BlogListPage = lazy(() => import('./pages/BlogListPage'));
 const BlogArticlePage = lazy(() => import('./pages/BlogArticlePage'));
-const DesktopPage = lazy(() => import('./pages/DesktopPage'));
 
 const isGameSectionRoute = (pathname: string): boolean => {
   return (
@@ -273,13 +273,22 @@ const MainContent = () => {
   const location = useLocation();
   const isDashboard = isGameSectionRoute(location.pathname);
   const isTerminal = location.pathname === '/terminal';
+  const [hasMountedDashboard, setHasMountedDashboard] = useState(() => isDashboard || isTerminal);
+
+  useEffect(() => {
+    if ((isDashboard || isTerminal) && !hasMountedDashboard) {
+      setHasMountedDashboard(true);
+    }
+  }, [isDashboard, isTerminal, hasMountedDashboard]);
 
   return (
     <main className="flex-grow">
       <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white"><div className="animate-pulse flex flex-col items-center"><div className="w-12 h-12 border-4 border-slate-300 dark:border-slate-700 border-t-blue-500 rounded-full animate-spin"></div><div className="mt-4 text-slate-500 font-mono text-sm tracking-widest uppercase">Loading Core...</div></div></div>}>
-        <div style={{ display: (isDashboard || isTerminal) ? 'block' : 'none' }}>
-          <SecretArea isTerminalRoute={isTerminal} />
-        </div>
+        {hasMountedDashboard && (
+          <div style={{ display: (isDashboard || isTerminal) ? 'block' : 'none' }}>
+            <SecretArea isTerminalRoute={isTerminal} />
+          </div>
+        )}
         <Routes>
           <Route path="/" element={<div />} />
           <Route path="/terminal" element={<div />} />
