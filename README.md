@@ -177,82 +177,76 @@ Choose your operating system:
 
 ```mermaid
 flowchart TB
-    SA(["🌌 SECRETAREA<br/>Unified Gaming Ecosystem"])
+    CORE(["✦ SECRETAREA<br/>THE GAMING ECOSYSTEM"])
 
-    SA --> WEB
-    SA --> DESKTOP
+    CORE --> WEB
+    CORE --> DESKTOP
 
-    subgraph WEB["🌐 WEB EXPERIENCE"]
+    subgraph WEB["01 / WEB PLATFORM"]
         direction TB
+        W0["DISCOVER & EXPLORE"]
         W1["🎮 Game Discovery"]
         W2["🆓 Free Games & Deals"]
-        W3["💰 Price Comparison"]
-        W4["🔔 Price Alerts"]
+        W3["💎 Price Comparison"]
+        W4["🔔 Price Tracking"]
         W5["🏪 Store Explorer"]
         W6["📰 Gaming Blog"]
-
-        W1 --- W2
-        W2 --- W3
-        W3 --- W4
-        W4 --- W5
-        W5 --- W6
+        W0 --> W1 --> W2 --> W3 --> W4 --> W5 --> W6
     end
 
-    subgraph DESKTOP["🖥️ DESKTOP EXPERIENCE"]
+    subgraph DESKTOP["02 / DESKTOP PLATFORM"]
         direction TB
 
-        subgraph DISCOVERY["🎮 DISCOVERY & LIBRARY"]
-            D1["Game Discovery"]
-            D2["Personal Game Library"]
-            D3["Downloads Center"]
+        D0["YOUR GAMING CONTROL CENTER"]
+
+        subgraph D_DISC["LIBRARY & DISCOVERY"]
+            direction LR
+            D1["🎮 Game Discovery"]
+            D2["📚 Personal Library"]
         end
 
-        subgraph DOWNLOADS["📥 DOWNLOAD ENGINE"]
-            DL1["Direct HTTP Downloads"]
-            DL2["MediaFire & MEGA"]
-            DL3["qBittorrent Integration"]
-            DL4["Magnet & Torrent Support"]
-            DL5["Pause · Resume · Cancel"]
+        subgraph D_DOWN["DOWNLOAD ENGINE"]
+            direction LR
+            D3["Direct HTTP"]
+            D4["MediaFire / MEGA"]
+            D5["qBittorrent"]
+            D6["Magnet / Torrent"]
+            D7["Pause / Resume"]
         end
 
-        subgraph SYSTEM["⚙️ SYSTEM & PERFORMANCE"]
-            S1["Hardware Monitor"]
-            S2["CPU · GPU · RAM"]
-            S3["Network & Temperature"]
-            S4["Eco · Balanced · Performance"]
+        subgraph D_SYS["SYSTEM INTELLIGENCE"]
+            direction LR
+            D8["📊 Hardware Monitor"]
+            D9["CPU / GPU / RAM"]
+            D10["🌡️ Temperature"]
+            D11["⚡ Performance Modes"]
         end
 
-        subgraph EXPERIENCE["✨ APP EXPERIENCE"]
-            E1["Auto-Updater"]
-            E2["Notification Center"]
-            E3["Themes & Customization"]
-            E4["Multi-language Support"]
+        subgraph D_APP["PERSONALIZATION & CONTROL"]
+            direction LR
+            D12["🔄 Auto-Updater"]
+            D13["🔔 Notifications"]
+            D14["🎨 Themes"]
+            D15["🌍 4 Languages"]
         end
 
-        D3 --> DL1
-        D3 --> DL2
-        D3 --> DL3
-        D3 --> DL4
-        D3 --> DL5
-
-        S1 --> S2
-        S1 --> S3
-        S1 --> S4
-
-        D1 --> D2
+        D0 --> D_DISC
+        D0 --> D_DOWN
+        D0 --> D_SYS
+        D0 --> D_APP
     end
 
-    WEB <-->|"SecretArea Ecosystem"| DESKTOP
+    WEB <-->|"ONE ECOSYSTEM · TWO EXPERIENCES"| DESKTOP
 
-    classDef core fill:#7000FF,stroke:#B52CFF,color:#fff,stroke-width:2px
-    classDef web fill:#111827,stroke:#7000FF,color:#fff
-    classDef desktop fill:#111827,stroke:#B52CFF,color:#fff
-    classDef feature fill:#171B2B,stroke:#7000FF,color:#F5F3FF
+    classDef core fill:#7000FF,stroke:#D6A7FF,color:#FFFFFF,stroke-width:3px
+    classDef platform fill:#111827,stroke:#7000FF,color:#FFFFFF,stroke-width:2px
+    classDef section fill:#171B2B,stroke:#B52CFF,color:#F5F3FF
+    classDef feature fill:#090B18,stroke:#45405C,color:#F5F3FF
 
-    class SA core
-    class WEB web
-    class DESKTOP desktop
-    class W1,W2,W3,W4,W5,W6,D1,D2,D3,DL1,DL2,DL3,DL4,DL5,S1,S2,S3,S4,E1,E2,E3,E4 feature
+    class CORE core
+    class WEB,DESKTOP platform
+    class W0,D0 section
+    class W1,W2,W3,W4,W5,W6,D1,D2,D3,D4,D5,D6,D7,D8,D9,D10,D11,D12,D13,D14,D15 feature
 ```
 
 ---
