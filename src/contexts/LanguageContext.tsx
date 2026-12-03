@@ -440,6 +440,13 @@ export const translations: Translations = {
     'View Directory': { en: 'View Directory', fr: 'Voir l\'annuaire', es: 'Ver directorio', ar: 'عرض الدليل' },
     'Download for': { en: 'Download for', fr: 'Télécharger pour', es: 'Descargar para', ar: 'تحميل لـ' },
     'Desktop App': { en: 'Desktop App', fr: 'Application de bureau', es: 'Aplicación de escritorio', ar: 'تطبيق سطح المكتب' },
+    'SecretArea Desktop': { en: 'SecretArea Desktop', fr: 'SecretArea Desktop', es: 'SecretArea Desktop', ar: 'SecretArea Desktop' },
+    'Download & Install Guide': {
+      en: 'Download & Install Guide',
+      fr: 'Téléchargement & Guide',
+      es: 'Descarga y Guía',
+      ar: 'التحميل ودليل التثبيت'
+    },
     'Android App': { en: 'Android App', fr: 'Application Android', es: 'Aplicación de Android', ar: 'تطبيق أندرويد' },
     'Meet SecretArea Desktop': {
       en: 'Meet SecretArea Desktop',
