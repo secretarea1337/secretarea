@@ -980,87 +980,23 @@ const GuestDropdown = ({
                 </span>
               </button>
 
-              {/* Desktop App Multi-Platform Group */}
+              {/* SecretArea Desktop Link */}
               <div className="pt-1.5 border-t border-slate-200/80 dark:border-slate-800">
-                <div className="flex items-center justify-between px-1 mb-1.5">
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    <Icon name="Monitor" size={12} className="text-[#00a2ed] shrink-0" />
-                    <span>{t('Desktop App')}</span>
+                <Link
+                  to="/desktop"
+                  onClick={() => setIsOpen(false)}
+                  className="w-full flex items-center justify-between gap-2 px-3 sm:px-3.5 py-2.5 bg-slate-100 hover:bg-purple-500/10 dark:bg-slate-800/90 dark:hover:bg-purple-500/15 text-slate-700 dark:text-slate-200 hover:text-purple-600 dark:hover:text-amber-300 font-bold rounded-xl text-xs transition-all border border-slate-200 dark:border-slate-700/60 hover:border-purple-500/40 dark:hover:border-amber-400/50 shadow-xs active:scale-[0.98] cursor-pointer group"
+                  title={t('SecretArea Desktop')}
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Icon name="Monitor" size={16} className="text-purple-500 dark:text-amber-400 shrink-0" />
+                    <span className="truncate">{t('SecretArea Desktop')}</span>
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-[10px] text-slate-500 dark:text-slate-400 group-hover:text-purple-600 dark:group-hover:text-amber-300 font-medium truncate max-w-[125px] shrink-0">
+                    <span className="truncate">{t('Download & Install Guide')}</span>
+                    <Icon name={dir === 'rtl' ? 'ChevronLeft' : 'ChevronRight'} size={13} className="shrink-0" />
                   </span>
-                </div>
-
-                <div className="grid grid-cols-2 gap-1.5">
-                  {/* Windows (.exe) */}
-                  <a
-                    href="https://github.com/secretarea1337/secretarea-desktop/releases/latest/download/SecretArea.exe"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setIsOpen(false)}
-                    className="flex items-center justify-between gap-1.5 px-2.5 py-2 bg-slate-100 hover:bg-[#00a2ed]/10 dark:bg-slate-800/90 dark:hover:bg-[#00a2ed]/15 text-slate-700 dark:text-slate-200 hover:text-[#00a2ed] dark:hover:text-[#38bdf8] font-bold rounded-xl text-[11px] transition-all border border-slate-200 dark:border-slate-700/60 hover:border-[#00a2ed]/50 active:scale-[0.98] cursor-pointer group min-w-0"
-                    title={`${t('Download for')} ${t('Windows')} (.exe)`}
-                  >
-                    <span className="flex items-center gap-1.5 min-w-0">
-                      <Icon name="Windows" size={14} className="text-[#00a2ed] shrink-0" />
-                      <span className="truncate">{t('Windows')}</span>
-                    </span>
-                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#00a2ed]/15 text-[#00a2ed] dark:text-[#38bdf8] font-bold shrink-0">
-                      .exe
-                    </span>
-                  </a>
-
-                  {/* Linux (.deb) */}
-                  <a
-                    href="https://github.com/secretarea1337/secretarea-desktop/releases/latest/download/SecretArea-linux-amd64.deb"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setIsOpen(false)}
-                    className="flex items-center justify-between gap-1.5 px-2.5 py-2 bg-slate-100 hover:bg-amber-500/10 dark:bg-slate-800/90 dark:hover:bg-amber-500/15 text-slate-700 dark:text-slate-200 hover:text-amber-600 dark:hover:text-amber-400 font-bold rounded-xl text-[11px] transition-all border border-slate-200 dark:border-slate-700/60 hover:border-amber-500/50 active:scale-[0.98] cursor-pointer group min-w-0"
-                    title={`${t('Download for')} ${t('Linux')} (.deb)`}
-                  >
-                    <span className="flex items-center gap-1.5 min-w-0">
-                      <Icon name="Linux" size={14} className="text-amber-500 shrink-0" />
-                      <span className="truncate">{t('Linux')}</span>
-                    </span>
-                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold shrink-0">
-                      .deb
-                    </span>
-                  </a>
-
-                  {/* Linux (.AppImage) */}
-                  <a
-                    href="https://github.com/secretarea1337/secretarea-desktop/releases/latest/download/SecretArea-linux-x86_64.AppImage"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setIsOpen(false)}
-                    className="flex items-center justify-between gap-1.5 px-2.5 py-2 bg-slate-100 hover:bg-emerald-500/10 dark:bg-slate-800/90 dark:hover:bg-emerald-500/15 text-slate-700 dark:text-slate-200 hover:text-emerald-600 dark:hover:text-emerald-400 font-bold rounded-xl text-[11px] transition-all border border-slate-200 dark:border-slate-700/60 hover:border-emerald-500/50 active:scale-[0.98] cursor-pointer group min-w-0"
-                    title={`${t('Download for')} ${t('Linux')} (.AppImage)`}
-                  >
-                    <span className="flex items-center gap-1.5 min-w-0">
-                      <Icon name="Linux" size={14} className="text-emerald-500 shrink-0" />
-                      <span className="truncate">{t('Linux')}</span>
-                    </span>
-                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold shrink-0">
-                      AppImage
-                    </span>
-                  </a>
-
-                  {/* macOS (Coming Soon) */}
-                  <button
-                    type="button"
-                    disabled
-                    aria-disabled="true"
-                    className="flex items-center justify-between gap-1.5 px-2.5 py-2 bg-slate-100/70 dark:bg-slate-800/40 text-slate-400 dark:text-slate-500 font-bold rounded-xl text-[11px] border border-slate-200/70 dark:border-slate-700/40 cursor-not-allowed min-w-0"
-                    title={`${t('macOS')} — ${t('Coming Soon')}`}
-                  >
-                    <span className="flex items-center gap-1.5 min-w-0">
-                      <Icon name="Apple" size={14} className="text-purple-400/80 shrink-0" />
-                      <span className="truncate text-slate-600 dark:text-slate-300">{t('macOS')}</span>
-                    </span>
-                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-600 dark:text-purple-300 font-bold shrink-0 truncate max-w-[68px]">
-                      {t('Coming Soon')}
-                    </span>
-                  </button>
-                </div>
+                </Link>
               </div>
             </div>
           </motion.div>
