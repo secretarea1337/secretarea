@@ -447,6 +447,42 @@ export const translations: Translations = {
       es: 'Descarga y Guía',
       ar: 'التحميل ودليل التثبيت'
     },
+    'Get SecretArea Desktop': {
+      en: 'Get SecretArea Desktop',
+      fr: 'Obtenir SecretArea Desktop',
+      es: 'Obtener SecretArea Desktop',
+      ar: 'احصل على SecretArea Desktop'
+    },
+    'Your Games.': {
+      en: 'Your Games.',
+      fr: 'Vos Jeux.',
+      es: 'Tus Juegos.',
+      ar: 'ألعابك المفضلة.'
+    },
+    'One Desktop Experience.': {
+      en: 'One Desktop Experience.',
+      fr: 'Une Expérience Bureau.',
+      es: 'Una Experiencia de Escritorio.',
+      ar: 'في تجربة سطح مكتب واحدة.'
+    },
+    'Installer (.exe)': {
+      en: 'Installer (.exe)',
+      fr: 'Installateur (.exe)',
+      es: 'Instalador (.exe)',
+      ar: 'مثبت (.exe)'
+    },
+    '.deb & .AppImage': {
+      en: '.deb & .AppImage',
+      fr: '.deb & .AppImage',
+      es: '.deb y .AppImage',
+      ar: '.deb و .AppImage'
+    },
+    'Apple Silicon & Intel': {
+      en: 'Apple Silicon & Intel',
+      fr: 'Apple Silicon & Intel',
+      es: 'Apple Silicon e Intel',
+      ar: 'Apple Silicon و Intel'
+    },
     'Android App': { en: 'Android App', fr: 'Application Android', es: 'Aplicación de Android', ar: 'تطبيق أندرويد' },
     'Meet SecretArea Desktop': {
       en: 'Meet SecretArea Desktop',
