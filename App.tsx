@@ -1,4 +1,3 @@
-
 import React, { useEffect, useRef, Suspense, lazy } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { BrowserRouter as Router, Routes, Route, useLocation, useNavigate, Navigate } from 'react-router-dom';
@@ -15,6 +14,7 @@ const Profile = lazy(() => import('./pages/Profile'));
 const Settings = lazy(() => import('./pages/Settings'));
 const BlogListPage = lazy(() => import('./pages/BlogListPage'));
 const BlogArticlePage = lazy(() => import('./pages/BlogArticlePage'));
+const DesktopPage = lazy(() => import('./pages/DesktopPage'));
 
 const isGameSectionRoute = (pathname: string): boolean => {
   return (
@@ -137,7 +137,7 @@ const SeoHead = () => {
       : 'https://secretarea.site';
 
   const normalizedPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
-  if (normalizedPath === '/blog' || normalizedPath.startsWith('/blog/')) {
+  if (normalizedPath === '/blog' || normalizedPath.startsWith('/blog/') || normalizedPath === '/desktop') {
     return null;
   }
   const canonicalUrl = `${origin}${normalizedPath === '/' ? '/' : normalizedPath}`;
@@ -294,6 +294,7 @@ const MainContent = () => {
           <Route path="/disclaimer" element={<Disclaimer />} />
           <Route path="/blog" element={<BlogListPage />} />
           <Route path="/blog/:slug" element={<BlogArticlePage />} />
+          <Route path="/desktop" element={<DesktopPage />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/admin" element={<Profile defaultTab="Reports & Fixes" />} />
           <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
