@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '../src/contexts/LanguageContext';
 import Icon from '../components/Icon';
@@ -231,15 +231,29 @@ const MacDmgVisualDiagram: React.FC<{ title: string; caption: string }> = ({ tit
 const DesktopPage: React.FC = () => {
   const { language, dir } = useLanguage();
   const content = DESKTOP_CONTENT[language] || DESKTOP_CONTENT.en;
+  const [searchParams] = useSearchParams();
 
   const detectedOs = useMemo(() => detectClientOs(), []);
-  const [activeOs, setActiveOs] = useState<OsKey>(detectedOs);
+  const osParam = searchParams.get('os')?.toLowerCase();
+  const initialOs: OsKey =
+    osParam === 'windows' || osParam === 'linux' || osParam === 'macos' ? osParam : detectedOs;
+
+  const [activeOs, setActiveOs] = useState<OsKey>(initialOs);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [heroImgError, setHeroImgError] = useState(false);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
+    if (osParam === 'windows' || osParam === 'linux' || osParam === 'macos') {
+      setActiveOs(osParam);
+      const timer = setTimeout(() => {
+        const el = document.getElementById('os-selection');
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 60);
+      return () => clearTimeout(timer);
+    }
+  }, [osParam]);
 
   const scrollToSection = (id: string, selectOs?: OsKey) => {
     if (selectOs) {
@@ -343,12 +357,7 @@ const DesktopPage: React.FC = () => {
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12">
             {/* Hero Copy */}
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
-              className="lg:col-span-7 space-y-6 text-start"
-            >
+            <div className="lg:col-span-7 space-y-6 text-start">
               <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-purple-700 dark:text-amber-300">
                 <Icon name="Monitor" size={16} className="shrink-0" />
                 <span>{content.hero.kicker}</span>
@@ -423,15 +432,10 @@ const DesktopPage: React.FC = () => {
                   </button>
                 </div>
               </div>
-            </motion.div>
+            </div>
 
             {/* Hero Artwork */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
-              className="lg:col-span-5 flex items-center justify-center"
-            >
+            <div className="lg:col-span-5 flex items-center justify-center">
               <div className="relative w-full max-w-md lg:max-w-full rounded-3xl bg-white/70 dark:bg-[#0d1020]/90 border border-slate-200 dark:border-purple-500/25 p-5 sm:p-7 shadow-xl dark:shadow-2xl">
                 <div
                   aria-hidden="true"
@@ -445,6 +449,7 @@ const DesktopPage: React.FC = () => {
                   <img
                     src="/images/desktop_app.png"
                     alt="SecretArea Desktop Application Artwork"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     onError={() => setHeroImgError(true)}
                     className="relative z-10 w-full h-auto max-h-[340px] object-contain mx-auto select-none drop-shadow-[0_18px_34px_rgba(15,23,42,0.3)]"
@@ -456,7 +461,7 @@ const DesktopPage: React.FC = () => {
                   </div>
                 )}
               </div>
-            </motion.div>
+            </div>
           </div>
 
           {/* 3-Column Feature Strip */}
