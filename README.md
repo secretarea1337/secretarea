@@ -1,5 +1,5 @@
 <h1>
-  <img src="./public/img/logo01.png" width="48" align="absmiddle" />
+  <img src="./public/images/logo01.png" width="48" align="absmiddle" />
   SecretArea
 </h1>
 
@@ -260,7 +260,7 @@ Game information, artwork, trademarks, and other third-party content belong to t
 <p align="center">
 
 <h1>
-  <img src="./public/img/logo01.png" width="48" align="absmiddle" />
+  <img src="./public/images/logo01.png" width="48" align="absmiddle" />
   SecretArea
 </h1>
 
