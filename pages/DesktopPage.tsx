@@ -436,10 +436,10 @@ const DesktopPage: React.FC = () => {
 
             {/* Hero Artwork */}
             <div className="lg:col-span-5 flex items-center justify-center">
-              <div className="relative w-full max-w-md lg:max-w-full rounded-3xl bg-white/70 dark:bg-[#0d1020]/90 border border-slate-200 dark:border-purple-500/25 p-5 sm:p-7 shadow-xl dark:shadow-2xl">
+              <div className="relative flex items-center justify-center w-full">
                 <div
                   aria-hidden="true"
-                  className="absolute inset-6 rounded-full blur-2xl opacity-60 pointer-events-none"
+                  className="absolute inset-4 rounded-full blur-3xl opacity-70 pointer-events-none"
                   style={{
                     background:
                       'radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.28) 0%, rgba(245, 158, 11, 0.18) 50%, transparent 75%)',
@@ -452,10 +452,10 @@ const DesktopPage: React.FC = () => {
                     decoding="async"
                     referrerPolicy="no-referrer"
                     onError={() => setHeroImgError(true)}
-                    className="relative z-10 w-full h-auto max-h-[340px] object-contain mx-auto select-none drop-shadow-[0_18px_34px_rgba(15,23,42,0.3)]"
+                    className="relative z-10 w-[300px] sm:w-[400px] md:w-[450px] lg:w-full lg:max-w-[520px] h-[240px] sm:h-[320px] md:h-[360px] lg:h-[400px] object-contain mx-auto select-none drop-shadow-[0_20px_38px_rgba(15,23,42,0.28)] dark:drop-shadow-[0_22px_42px_rgba(0,0,0,0.65)]"
                   />
                 ) : (
-                  <div className="relative z-10 aspect-[4/3] w-full rounded-2xl bg-gradient-to-br from-purple-950 via-slate-950 to-amber-950/60 flex flex-col items-center justify-center gap-3 p-6 text-center">
+                  <div className="relative z-10 w-[300px] sm:w-[400px] h-[260px] rounded-2xl bg-gradient-to-br from-purple-950 via-slate-950 to-amber-950/60 flex flex-col items-center justify-center gap-3 p-6 text-center">
                     <Icon name="Monitor" size={56} className="text-amber-400" />
                     <span className="text-lg font-black text-white">SecretArea Desktop</span>
                   </div>
