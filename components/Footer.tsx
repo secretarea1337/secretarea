@@ -7,12 +7,6 @@ import { Link } from 'react-router-dom';
 import Icon from './Icon';
 import TrustpilotBadge from './TrustpilotBadge';
 
-const WindowsLogo = () => (
-  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
-    <path d="M2 5.09L11.36 3.73V11.5H2V5.09ZM12.64 3.55L22 2.18V11.5H12.64V3.55ZM12.64 12.5H22V21.82L12.64 20.45V12.5ZM2 12.5H11.36V20.27L2 18.91V12.5Z"/>
-  </svg>
-);
-
 const Footer: React.FC = () => {
   const { dir, t } = useLanguage();
   const [showDonateModal, setShowDonateModal] = useState(false);
@@ -72,78 +66,30 @@ const Footer: React.FC = () => {
           {/* Apps */}
           <div className="flex flex-col items-center md:items-start text-center md:text-start">
             <h3 className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-[0.2em] mb-6">{t('Apps')}</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-2.5 w-full max-w-[340px] md:max-w-[250px]">
-              <a
-                href="https://github.com/secretarea1337/secretarea-desktop/releases/latest/download/SecretArea.exe"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-between gap-2.5 px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-[#00a2ed] dark:hover:border-[#00a2ed] rounded-xl text-slate-900 dark:text-white hover:text-[#00a2ed] dark:hover:text-[#00a2ed] hover:shadow-md transition-all w-full text-start group"
+            <div className="w-full max-w-[280px] md:max-w-[250px]">
+              <Link
+                to="/desktop"
+                className="flex items-center justify-between gap-3 px-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-purple-500 dark:hover:border-amber-400/70 rounded-xl text-slate-900 dark:text-white hover:text-purple-600 dark:hover:text-amber-300 hover:shadow-md transition-all w-full text-start group"
               >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="text-slate-600 dark:text-slate-400 group-hover:text-[#00a2ed] transition-colors shrink-0"><WindowsLogo /></div>
-                  <div className="font-sans min-w-0">
-                    <div className="text-[10px] leading-tight font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-0.5">{t('Download for')}</div>
-                    <div className="text-xs sm:text-sm font-black leading-tight text-slate-900 dark:text-white truncate">{t('Windows')}</div>
-                  </div>
-                </div>
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#00a2ed]/15 text-[#00a2ed] dark:text-sky-300 font-bold shrink-0">.exe</span>
-              </a>
-
-              <a
-                href="https://github.com/secretarea1337/secretarea-desktop/releases/latest/download/SecretArea-linux-amd64.deb"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-between gap-2.5 px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-500 dark:hover:border-amber-400 rounded-xl text-slate-900 dark:text-white hover:text-amber-600 dark:hover:text-amber-400 hover:shadow-md transition-all w-full text-start group"
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="text-slate-600 dark:text-slate-400 group-hover:text-amber-500 transition-colors shrink-0">
-                    <Icon name="Linux" size={22} />
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-lg bg-purple-500/10 dark:bg-purple-500/15 text-purple-600 dark:text-amber-400 flex items-center justify-center shrink-0 transition-transform group-hover:scale-105">
+                    <Icon name="Monitor" size={20} />
                   </div>
                   <div className="font-sans min-w-0">
-                    <div className="text-[10px] leading-tight font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-0.5">{t('Download for')}</div>
-                    <div className="text-xs sm:text-sm font-black leading-tight text-slate-900 dark:text-white truncate">{t('Linux')}</div>
+                    <div className="text-xs sm:text-sm font-black leading-tight text-slate-900 dark:text-white truncate">
+                      {t('SecretArea Desktop')}
+                    </div>
+                    <div className="text-[11px] leading-tight font-medium text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                      {t('Download & Install Guide')}
+                    </div>
                   </div>
                 </div>
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold shrink-0">.deb</span>
-              </a>
-
-              <a
-                href="https://github.com/secretarea1337/secretarea-desktop/releases/latest/download/SecretArea-linux-x86_64.AppImage"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-between gap-2.5 px-3.5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500 dark:hover:border-emerald-400 rounded-xl text-slate-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 hover:shadow-md transition-all w-full text-start group"
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="text-slate-600 dark:text-slate-400 group-hover:text-emerald-500 transition-colors shrink-0">
-                    <Icon name="Linux" size={22} />
-                  </div>
-                  <div className="font-sans min-w-0">
-                    <div className="text-[10px] leading-tight font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-0.5">{t('Download for')}</div>
-                    <div className="text-xs sm:text-sm font-black leading-tight text-slate-900 dark:text-white truncate">{t('Linux')}</div>
-                  </div>
-                </div>
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold shrink-0">.AppImage</span>
-              </a>
-
-              <button
-                type="button"
-                disabled
-                aria-disabled="true"
-                className="flex items-center justify-between gap-2.5 px-3.5 py-2.5 bg-slate-100/80 dark:bg-slate-900/50 border border-slate-200/80 dark:border-slate-800/80 rounded-xl text-slate-500 dark:text-slate-400 cursor-not-allowed w-full text-start opacity-85"
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="text-purple-500/80 dark:text-purple-400/80 shrink-0">
-                    <Icon name="Apple" size={22} />
-                  </div>
-                  <div className="font-sans min-w-0">
-                    <div className="text-[10px] leading-tight font-bold text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-0.5">{t('Desktop App')}</div>
-                    <div className="text-xs sm:text-sm font-black leading-tight text-slate-700 dark:text-slate-300 truncate">{t('macOS')}</div>
-                  </div>
-                </div>
-                <span className="text-[9px] px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-700 dark:text-purple-300 font-extrabold uppercase shrink-0">
-                  {t('Coming Soon')}
-                </span>
-              </button>
+                <Icon
+                  name={dir === 'rtl' ? 'ChevronLeft' : 'ChevronRight'}
+                  size={16}
+                  className="text-slate-400 group-hover:text-purple-500 dark:group-hover:text-amber-400 transition-colors shrink-0"
+                />
+              </Link>
             </div>
           </div>
 
