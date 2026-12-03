@@ -186,12 +186,10 @@ flowchart TB
         direction TB
         W0["DISCOVER & EXPLORE"]
         W1["🎮 Game Discovery"]
-        W2["🆓 Free Games & Deals"]
-        W3["💎 Price Comparison"]
-        W4["🔔 Price Tracking"]
-        W5["🏪 Store Explorer"]
-        W6["📰 Gaming Blog"]
-        W0 --> W1 --> W2 --> W3 --> W4 --> W5 --> W6
+        W2["🆓 Free Steam Accounts & Master Gifts"]
+        W3["🏪 User Profile"]
+        W4["📰 Gaming Blog"]
+        W0 --> W1 --> W2 --> W3 --> W4 
     end
 
     subgraph DESKTOP["02 / DESKTOP PLATFORM"]
