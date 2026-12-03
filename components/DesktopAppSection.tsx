@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useLanguage } from '../src/contexts/LanguageContext';
 import Icon from './Icon';
 
@@ -6,6 +7,8 @@ export const DESKTOP_RELEASES = {
   windows: 'https://github.com/secretarea1337/secretarea-desktop/releases/latest/download/SecretArea.exe',
   linuxDeb: 'https://github.com/secretarea1337/secretarea-desktop/releases/latest/download/SecretArea-linux-amd64.deb',
   linuxAppImage: 'https://github.com/secretarea1337/secretarea-desktop/releases/latest/download/SecretArea-linux-x86_64.AppImage',
+  macAppleSilicon: 'https://github.com/secretarea1337/secretarea-desktop/releases/latest/download/SecretArea-macOS-AppleSilicon.dmg',
+  macIntel: 'https://github.com/secretarea1337/secretarea-desktop/releases/latest/download/SecretArea-macOS-Intel.dmg',
 } as const;
 
 interface DesktopAppSectionProps {
@@ -19,20 +22,21 @@ const DesktopAppSection: React.FC<DesktopAppSectionProps> = ({
 }) => {
   const { dir, t } = useLanguage();
   const isHome = variant === 'home';
+  const [imgError, setImgError] = useState(false);
 
   return (
     <section
       dir={dir}
-      className={`w-full relative overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 shadow-xl dark:shadow-2xl transition-colors duration-300 ${
+      className={`w-full relative overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-purple-500/25 bg-white dark:bg-[#090c18] shadow-xl dark:shadow-2xl transition-colors duration-300 ${
         isHome ? 'my-8 sm:my-12' : ''
       } ${className}`}
-      aria-label={t('Meet SecretArea Desktop')}
+      aria-label={t('SecretArea Desktop')}
     >
-      {/* Background Ambient Layers (Light & Dark) */}
+      {/* Background Ambient Layers (Light & Dark with Purple & Gold accents) */}
       <div className="absolute inset-0 z-0 pointer-events-none">
-        <div className="absolute inset-0 bg-gradient-to-br from-slate-50 via-white to-sky-50/70 dark:from-slate-950 dark:via-[#0b1120] dark:to-indigo-950/30 transition-colors duration-300" />
-        <div className="absolute -top-24 -end-24 w-72 h-72 sm:w-96 sm:h-96 bg-sky-500/10 dark:bg-sky-500/15 rounded-full blur-3xl" />
-        <div className="absolute -bottom-24 -start-24 w-72 h-72 sm:w-96 sm:h-96 bg-amber-500/10 dark:bg-purple-600/15 rounded-full blur-3xl" />
+        <div className="absolute inset-0 bg-gradient-to-br from-slate-50 via-white to-purple-50/60 dark:from-[#070913] dark:via-[#0d1020] dark:to-purple-950/30 transition-colors duration-300" />
+        <div className="absolute -top-24 -end-24 w-72 h-72 sm:w-96 sm:h-96 bg-purple-600/10 dark:bg-purple-600/20 rounded-full blur-3xl" />
+        <div className="absolute -bottom-24 -start-24 w-72 h-72 sm:w-96 sm:h-96 bg-amber-500/10 dark:bg-amber-500/15 rounded-full blur-3xl" />
       </div>
 
       <div
@@ -47,38 +51,53 @@ const DesktopAppSection: React.FC<DesktopAppSectionProps> = ({
               className="absolute inset-4 rounded-full blur-2xl opacity-60 dark:opacity-80 pointer-events-none transition-opacity duration-500 group-hover:opacity-100"
               style={{
                 background:
-                  'radial-gradient(circle at 50% 50%, rgba(0, 162, 237, 0.22) 0%, rgba(168, 85, 247, 0.16) 45%, transparent 75%)',
+                  'radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.25) 0%, rgba(245, 158, 11, 0.16) 45%, transparent 75%)',
               }}
             />
-            <img
-              src="/images/desktop_app.png"
-              alt={t('Meet SecretArea Desktop')}
-              loading="lazy"
-              className="relative z-10 w-full h-auto max-h-[260px] sm:max-h-[320px] lg:max-h-[380px] object-contain select-none drop-shadow-[0_14px_28px_rgba(15,23,42,0.22)] dark:drop-shadow-[0_18px_36px_rgba(0,0,0,0.65)] transition-transform duration-500 group-hover:scale-[1.03]"
-            />
+            {!imgError ? (
+              <img
+                src="/images/desktop_app.png"
+                alt={t('SecretArea Desktop')}
+                loading="lazy"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                onError={() => setImgError(true)}
+                className="relative z-10 w-full h-auto max-h-[260px] sm:max-h-[320px] lg:max-h-[380px] object-contain select-none drop-shadow-[0_14px_28px_rgba(15,23,42,0.22)] dark:drop-shadow-[0_18px_36px_rgba(0,0,0,0.65)] transition-transform duration-500 group-hover:scale-[1.03]"
+              />
+            ) : (
+              <div className="relative z-10 aspect-[4/3] w-full rounded-2xl bg-gradient-to-br from-purple-950 via-slate-950 to-amber-950/60 flex flex-col items-center justify-center gap-3 p-6 text-center border border-purple-500/20">
+                <Icon name="Monitor" size={48} className="text-amber-400" />
+                <span className="text-base font-black text-white">{t('SecretArea Desktop')}</span>
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Content & Platform Download Buttons (Bottom on mobile/tablet, Left/Start on laptop) */}
+        {/* Content & Platform Shortcuts (Bottom on mobile/tablet, Left/Start on laptop) */}
         <div className="order-2 lg:order-1 lg:col-span-7 flex flex-col text-start space-y-4 sm:space-y-5">
-          {/* Eyebrow Badge */}
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/25 text-sky-600 dark:text-sky-400 text-xs font-bold uppercase tracking-widest w-max">
-            <Icon name="Monitor" size={14} className="shrink-0" />
-            <span>{t('Desktop App')}</span>
+          {/* Unboxed Eyebrow Kicker */}
+          <div className="inline-flex items-center gap-2 text-purple-700 dark:text-amber-300 text-xs font-bold tracking-wide">
+            <Icon name="Monitor" size={16} className="shrink-0" />
+            <span>{t('SecretArea Desktop')}</span>
+            <span aria-hidden="true" className="text-slate-400">·</span>
+            <span className="text-slate-600 dark:text-slate-300">
+              {t('Windows')} · {t('Linux')} · {t('macOS')}
+            </span>
           </div>
 
           {/* Title & Subtitle */}
           <div className="space-y-2">
             <h2
-              className={`font-black text-slate-900 dark:text-white tracking-tight leading-[1.12] ${
+              className={`font-black text-slate-900 dark:text-white tracking-tight leading-[1.1] ${
                 isHome ? 'text-2xl sm:text-4xl lg:text-5xl' : 'text-2xl sm:text-3xl lg:text-4xl'
               }`}
+              style={{ textWrap: 'balance' }}
             >
-              {t('Meet SecretArea Desktop')}
+              {t('Your Games.')}{' '}
+              <span className="bg-gradient-to-r from-purple-600 via-fuchsia-500 to-amber-500 dark:from-purple-400 dark:via-fuchsia-400 dark:to-amber-300 bg-clip-text text-transparent">
+                {t('One Desktop Experience.')}
+              </span>
             </h2>
-            <h3 className="text-base sm:text-xl font-extrabold bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-600 dark:from-sky-400 dark:via-cyan-300 dark:to-indigo-400 bg-clip-text text-transparent">
-              {t('Your Gaming World. Beyond the Browser.')}
-            </h3>
           </div>
 
           {/* Description */}
@@ -88,104 +107,88 @@ const DesktopAppSection: React.FC<DesktopAppSectionProps> = ({
             )}
           </p>
 
-          {/* Responsive 4-Platform Download Grid (1 col on small mobile, 2 cols on tablet & laptop) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-            {/* Windows (.exe) */}
-            <a
-              href={DESKTOP_RELEASES.windows}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-between gap-3 px-4 py-3.5 rounded-xl bg-slate-50 hover:bg-[#00a2ed]/10 dark:bg-slate-900/90 dark:hover:bg-[#00a2ed]/15 border border-slate-200 dark:border-slate-700/80 hover:border-[#00a2ed] dark:hover:border-[#00a2ed] text-slate-900 dark:text-white shadow-sm hover:shadow-md transition-all active:scale-[0.98] group"
+          {/* Primary CTA to /desktop */}
+          <div className="pt-1 flex flex-wrap items-center gap-3">
+            <Link
+              to="/desktop"
+              className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-gradient-to-r from-purple-600 to-amber-500 hover:from-purple-500 hover:to-amber-400 text-white font-bold text-sm sm:text-base shadow-lg shadow-purple-600/25 transition-all duration-200 hover:-translate-y-0.5 active:scale-[0.98] whitespace-nowrap shrink-0"
             >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-[#00a2ed]/15 text-[#00a2ed] flex items-center justify-center shrink-0 transition-transform group-hover:scale-110">
-                  <Icon name="Windows" size={20} />
+              <Icon name="Monitor" size={18} />
+              <span>{t('Get SecretArea Desktop')}</span>
+              <Icon name={dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight'} size={17} />
+            </Link>
+          </div>
+
+          {/* 3 OS Quick-Jump Cards -> /desktop?os=... */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+            {/* Windows */}
+            <Link
+              to="/desktop?os=windows"
+              className="flex items-center justify-between gap-2.5 px-4 py-3 rounded-xl bg-slate-50 hover:bg-purple-500/10 dark:bg-slate-900/90 dark:hover:bg-purple-500/15 border border-slate-200 dark:border-white/10 hover:border-purple-500 dark:hover:border-amber-400/60 text-slate-900 dark:text-white shadow-sm hover:shadow-md transition-all active:scale-[0.98] group"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-lg bg-sky-500/15 text-sky-500 flex items-center justify-center shrink-0 transition-transform group-hover:scale-105">
+                  <Icon name="Windows" size={18} />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    {t('Download for')}
-                  </div>
                   <div className="text-sm font-black truncate">{t('Windows')}</div>
+                  <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
+                    {t('Installer (.exe)')}
+                  </div>
                 </div>
               </div>
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#00a2ed]/15 text-[#00a2ed] dark:text-sky-300 text-[11px] font-bold shrink-0">
-                <Icon name="Download" size={13} />
-                <span>.exe</span>
-              </span>
-            </a>
+              <Icon
+                name={dir === 'rtl' ? 'ChevronLeft' : 'ChevronRight'}
+                size={15}
+                className="text-slate-400 group-hover:text-purple-500 dark:group-hover:text-amber-300 shrink-0"
+              />
+            </Link>
 
-            {/* Linux (.deb) */}
-            <a
-              href={DESKTOP_RELEASES.linuxDeb}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-between gap-3 px-4 py-3.5 rounded-xl bg-slate-50 hover:bg-amber-500/10 dark:bg-slate-900/90 dark:hover:bg-amber-500/15 border border-slate-200 dark:border-slate-700/80 hover:border-amber-500 dark:hover:border-amber-400 text-slate-900 dark:text-white shadow-sm hover:shadow-md transition-all active:scale-[0.98] group"
+            {/* Linux */}
+            <Link
+              to="/desktop?os=linux"
+              className="flex items-center justify-between gap-2.5 px-4 py-3 rounded-xl bg-slate-50 hover:bg-amber-500/10 dark:bg-slate-900/90 dark:hover:bg-amber-500/15 border border-slate-200 dark:border-white/10 hover:border-amber-500 dark:hover:border-amber-400/60 text-slate-900 dark:text-white shadow-sm hover:shadow-md transition-all active:scale-[0.98] group"
             >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 transition-transform group-hover:scale-110">
-                  <Icon name="Linux" size={20} />
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 transition-transform group-hover:scale-105">
+                  <Icon name="Linux" size={18} />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    {t('Download for')}
-                  </div>
                   <div className="text-sm font-black truncate">{t('Linux')}</div>
+                  <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
+                    {t('.deb & .AppImage')}
+                  </div>
                 </div>
               </div>
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[11px] font-bold shrink-0">
-                <Icon name="Download" size={13} />
-                <span>.deb</span>
-              </span>
-            </a>
+              <Icon
+                name={dir === 'rtl' ? 'ChevronLeft' : 'ChevronRight'}
+                size={15}
+                className="text-slate-400 group-hover:text-amber-500 dark:group-hover:text-amber-300 shrink-0"
+              />
+            </Link>
 
-            {/* Linux (.AppImage) */}
-            <a
-              href={DESKTOP_RELEASES.linuxAppImage}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-between gap-3 px-4 py-3.5 rounded-xl bg-slate-50 hover:bg-emerald-500/10 dark:bg-slate-900/90 dark:hover:bg-emerald-500/15 border border-slate-200 dark:border-slate-700/80 hover:border-emerald-500 dark:hover:border-emerald-400 text-slate-900 dark:text-white shadow-sm hover:shadow-md transition-all active:scale-[0.98] group"
+            {/* macOS */}
+            <Link
+              to="/desktop?os=macos"
+              className="flex items-center justify-between gap-2.5 px-4 py-3 rounded-xl bg-slate-50 hover:bg-purple-500/10 dark:bg-slate-900/90 dark:hover:bg-purple-500/15 border border-slate-200 dark:border-white/10 hover:border-purple-500 dark:hover:border-purple-400/60 text-slate-900 dark:text-white shadow-sm hover:shadow-md transition-all active:scale-[0.98] group"
             >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 transition-transform group-hover:scale-110">
-                  <Icon name="Linux" size={20} />
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-9 h-9 rounded-lg bg-purple-500/15 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0 transition-transform group-hover:scale-105">
+                  <Icon name="Apple" size={18} />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    {t('Download for')}
-                  </div>
-                  <div className="text-sm font-black truncate">{t('Linux')}</div>
-                </div>
-              </div>
-              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold shrink-0">
-                <Icon name="Download" size={13} />
-                <span>.AppImage</span>
-              </span>
-            </a>
-
-            {/* macOS (Coming Soon) */}
-            <button
-              type="button"
-              disabled
-              aria-disabled="true"
-              className="flex items-center justify-between gap-3 px-4 py-3.5 rounded-xl bg-slate-100/80 dark:bg-slate-900/50 border border-slate-200/80 dark:border-slate-800 text-slate-500 dark:text-slate-400 cursor-not-allowed opacity-85 text-start"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-500/80 dark:text-purple-400/80 flex items-center justify-center shrink-0">
-                  <Icon name="Apple" size={20} />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                    {t('Desktop App')}
-                  </div>
-                  <div className="text-sm font-black truncate text-slate-700 dark:text-slate-300">
-                    {t('macOS')}
+                  <div className="text-sm font-black truncate">{t('macOS')}</div>
+                  <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
+                    {t('Apple Silicon & Intel')}
                   </div>
                 </div>
               </div>
-              <span className="inline-flex items-center px-2.5 py-1 rounded-lg bg-purple-500/15 text-purple-700 dark:text-purple-300 text-[10px] font-extrabold uppercase tracking-wider shrink-0">
-                {t('Coming Soon')}
-              </span>
-            </button>
+              <Icon
+                name={dir === 'rtl' ? 'ChevronLeft' : 'ChevronRight'}
+                size={15}
+                className="text-slate-400 group-hover:text-purple-500 dark:group-hover:text-purple-300 shrink-0"
+              />
+            </Link>
           </div>
         </div>
       </div>
