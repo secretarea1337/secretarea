@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '../src/contexts/LanguageContext';
 import Icon from '../components/Icon';
+import LinuxInstallationCenter from '../components/LinuxInstallationCenter';
 import {
   DESKTOP_CONTENT,
   DESKTOP_DOWNLOAD_URLS,
@@ -145,49 +146,6 @@ const WindowsVisualDiagram: React.FC<{ title: string; caption: string }> = ({ ti
       </div>
     </div>
     <p className="text-xs text-slate-500 dark:text-slate-400">{caption}</p>
-  </div>
-);
-
-const LinuxVisualDiagram: React.FC = () => (
-  <div dir="ltr" className="grid grid-cols-1 md:grid-cols-2 gap-4">
-    <div className="rounded-2xl bg-slate-100/80 dark:bg-[#0b0f1d] border border-slate-200 dark:border-amber-500/20 p-4 space-y-3">
-      <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-200">
-        <span className="flex items-center gap-2">
-          <Icon name="Package" size={16} className="text-amber-500" />
-          Software Install (.deb)
-        </span>
-        <span className="font-mono text-[11px] text-amber-600 dark:text-amber-400">Ubuntu / Debian</span>
-      </div>
-      <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 p-3.5 flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <div className="text-xs font-bold text-slate-900 dark:text-white truncate">SecretArea Desktop</div>
-          <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">
-            SecretArea-linux-amd64.deb
-          </div>
-        </div>
-        <span className="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold whitespace-nowrap shrink-0">
-          Install
-        </span>
-      </div>
-    </div>
-
-    <div className="rounded-2xl bg-slate-100/80 dark:bg-[#0b0f1d] border border-slate-200 dark:border-purple-500/20 p-4 space-y-3">
-      <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-200">
-        <span className="flex items-center gap-2">
-          <Icon name="Settings" size={16} className="text-purple-500" />
-          Properties · Permissions (.AppImage)
-        </span>
-        <span className="font-mono text-[11px] text-purple-600 dark:text-purple-400">chmod +x</span>
-      </div>
-      <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 p-3.5 flex items-center justify-between gap-3">
-        <span className="text-xs font-medium text-slate-700 dark:text-slate-200">
-          Allow executing file as program
-        </span>
-        <span className="w-10 h-5 rounded-full bg-purple-600 p-0.5 flex items-center justify-end shrink-0">
-          <span className="w-4 h-4 rounded-full bg-amber-300 shadow-xs" />
-        </span>
-      </div>
-    </div>
   </div>
 );
 
@@ -639,132 +597,9 @@ const DesktopPage: React.FC = () => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
-                className="rounded-3xl bg-white dark:bg-[#0d1020] border border-slate-200 dark:border-purple-500/20 p-6 sm:p-8 lg:p-10 space-y-8 shadow-sm"
+                className="rounded-3xl bg-white dark:bg-[#0d1020] border border-slate-200 dark:border-purple-500/20 p-6 sm:p-8 lg:p-10 shadow-sm"
               >
-                {/* Header */}
-                <div className="space-y-2 pb-6 border-b border-slate-200 dark:border-white/10 text-start">
-                  <div className="text-xs font-semibold text-purple-600 dark:text-amber-300">
-                    {content.linux.badge}
-                  </div>
-                  <h3 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
-                    {content.linux.title}
-                  </h3>
-                  <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-3xl">
-                    {content.linux.subtitle}
-                  </p>
-                </div>
-
-                {/* Linux Visual Overview */}
-                <LinuxVisualDiagram />
-
-                {/* Two Options Grid */}
-                <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-                  {/* DEB Option */}
-                  <div className="rounded-2xl bg-slate-50/90 dark:bg-[#090c18] border border-slate-200 dark:border-amber-500/25 p-5 sm:p-6 space-y-6 flex flex-col justify-between">
-                    <div className="space-y-5">
-                      <div className="space-y-2 text-start">
-                        <div className="text-xs font-semibold text-amber-600 dark:text-amber-400">
-                          {content.linux.deb.compatibility}
-                        </div>
-                        <h4 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
-                          {content.linux.deb.title}
-                        </h4>
-                        <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                          {content.linux.deb.description}
-                        </p>
-                        <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
-                          {content.linux.deb.fileLabel}
-                        </div>
-                      </div>
-
-                      <a
-                        href={DESKTOP_DOWNLOAD_URLS.linuxDeb}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow-md transition-all active:scale-[0.98] whitespace-nowrap"
-                      >
-                        <Icon name="Linux" size={18} />
-                        <span>{content.linux.deb.downloadBtn}</span>
-                        <Icon name="Download" size={17} />
-                      </a>
-
-                      <div className="space-y-3 pt-2">
-                        <h5 className="text-base font-bold text-slate-900 dark:text-white text-start">
-                          {content.linux.deb.stepsHeading}
-                        </h5>
-                        <StepList
-                          steps={content.linux.deb.steps}
-                          accent="amber"
-                          copyLabel={content.linux.copyLabel}
-                          copiedLabel={content.linux.copiedLabel}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="rounded-xl bg-amber-500/10 border border-amber-500/25 p-4 space-y-1.5 text-start">
-                      <div className="flex items-center gap-2 text-sm font-bold text-amber-800 dark:text-amber-300">
-                        <Icon name="AlertTriangle" size={16} className="shrink-0" />
-                        <span>{content.linux.deb.warningTitle}</span>
-                      </div>
-                      <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                        {content.linux.deb.warningBody}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* AppImage Option */}
-                  <div className="rounded-2xl bg-slate-50/90 dark:bg-[#090c18] border border-slate-200 dark:border-purple-500/25 p-5 sm:p-6 space-y-6 flex flex-col justify-between">
-                    <div className="space-y-5">
-                      <div className="space-y-2 text-start">
-                        <div className="text-xs font-semibold text-purple-600 dark:text-purple-400">
-                          {content.linux.appImage.compatibility}
-                        </div>
-                        <h4 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
-                          {content.linux.appImage.title}
-                        </h4>
-                        <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                          {content.linux.appImage.description}
-                        </p>
-                        <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
-                          {content.linux.appImage.fileLabel}
-                        </div>
-                      </div>
-
-                      <a
-                        href={DESKTOP_DOWNLOAD_URLS.linuxAppImage}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-full inline-flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-sm shadow-md shadow-purple-600/20 transition-all active:scale-[0.98] whitespace-nowrap"
-                      >
-                        <Icon name="Linux" size={18} />
-                        <span>{content.linux.appImage.downloadBtn}</span>
-                        <Icon name="Download" size={17} />
-                      </a>
-
-                      <div className="space-y-3 pt-2">
-                        <h5 className="text-base font-bold text-slate-900 dark:text-white text-start">
-                          {content.linux.appImage.stepsHeading}
-                        </h5>
-                        <StepList
-                          steps={content.linux.appImage.steps}
-                          accent="purple"
-                          copyLabel={content.linux.copyLabel}
-                          copiedLabel={content.linux.copiedLabel}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="rounded-xl bg-purple-500/10 border border-purple-500/25 p-4 space-y-1.5 text-start">
-                      <div className="flex items-center gap-2 text-sm font-bold text-purple-800 dark:text-purple-300">
-                        <Icon name="Info" size={16} className="shrink-0" />
-                        <span>{content.linux.appImage.warningTitle}</span>
-                      </div>
-                      <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                        {content.linux.appImage.warningBody}
-                      </p>
-                    </div>
-                  </div>
-                </div>
+                <LinuxInstallationCenter />
               </motion.div>
             )}
 
