@@ -15,7 +15,7 @@ import ArchitectureRoadmapComponent from '../components/ArchitectureRoadmapCompo
 import ITRoadmapComponent from '../components/ITRoadmapComponent';
 import GamingRoadmapComponent from '../components/GamingRoadmapComponent';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Project, MindMapSection, MindMapNode, NexaProject } from '../types';
+import { Project, MindMapSection, MindMapNode, BusinessProject } from '../types';
 import ReportModal from '../components/ReportModal';
 
 const MindMapRenderer: React.FC<{ data: MindMapSection }> = ({ data }) => {
@@ -76,7 +76,7 @@ const MindMapRenderer: React.FC<{ data: MindMapSection }> = ({ data }) => {
 };
 
 // Nexa Project Detail Modal Component
-const NexaProjectModal: React.FC<{ project: NexaProject; onClose: () => void; onTrack: (p: any, t: any) => void }> = ({ project, onClose, onTrack }) => {
+const NexaProjectModal: React.FC<{ project: BusinessProject; onClose: () => void; onTrack: (p: any, t: any) => void }> = ({ project, onClose, onTrack }) => {
     const { t, dir } = useLanguage();
     const [activeImage, setActiveImage] = useState(project.gallery[0]);
     const [includedOpen, setIncludedOpen] = useState(false);
@@ -288,7 +288,7 @@ const CategoryDetail: React.FC = () => {
 
   // Project Filter State (NEXA)
   const [projectFilter, setProjectFilter] = useState<'all' | 'web' | 'branding' | 'ai'>('all');
-  const [activeNexaProject, setActiveNexaProject] = useState<NexaProject | null>(null);
+  const [activeNexaProject, setActiveNexaProject] = useState<BusinessProject | null>(null);
 
   // Lightbox State (Standard Projects)
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -531,7 +531,7 @@ const CategoryDetail: React.FC = () => {
           )}
 
           {/* NEXA BUSINESS SERVICES COLLECTION */}
-          {isBusiness && category.nexaServices && (
+          {isBusiness && category.businessServices && (
              <motion.section variants={item} className="relative p-4 md:p-8 rounded-[40px] overflow-hidden">
                 {/* Background Effects */}
                 <div className="absolute inset-0 bg-slate-50 dark:bg-[#030712] -z-20"></div>
@@ -550,7 +550,7 @@ const CategoryDetail: React.FC = () => {
                 </div>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10">
-                  {category.nexaServices.map((service, idx) => (
+                  {category.businessServices.map((service, idx) => (
                     <motion.div 
                       key={idx} 
                       whileHover={{ y: -5, scale: 1.01 }}
@@ -602,7 +602,7 @@ const CategoryDetail: React.FC = () => {
 
           )}
           {/* NEXA PROJECTS SECTION */}
-          {isBusiness && category.nexaProjects && (
+          {isBusiness && category.businessProjects && (
              <motion.section variants={item}>
                 <div className="text-center mb-10">
                   <h2 className="text-3xl font-bold mb-2">Our Projects</h2>
@@ -629,7 +629,7 @@ const CategoryDetail: React.FC = () => {
                 {/* Projects Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                    <AnimatePresence mode='popLayout'>
-                     {category.nexaProjects
+                     {category.businessProjects
                         .filter(p => projectFilter === 'all' || p.category === projectFilter)
                         .map((project, idx) => (
                        <motion.div
@@ -664,7 +664,7 @@ const CategoryDetail: React.FC = () => {
           )}
 
           {/* NEXA BUSINESS LINKS (Digital Products) */}
-          {isBusiness && category.nexaBusinessLinks && (
+          {isBusiness && category.businessLinks && (
              <motion.section variants={item} className="bg-gradient-to-r from-emerald-900 to-teal-900 p-8 rounded-2xl text-white relative overflow-hidden">
                 <div className="absolute top-0 end-0 w-64 h-64 bg-white/5 rounded-full blur-3xl -me-20 -mt-20"></div>
                 <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
@@ -673,7 +673,7 @@ const CategoryDetail: React.FC = () => {
                       <p className="text-emerald-200">Digital products, Print On demand & More</p>
                    </div>
                    <div className="flex gap-4">
-                      {category.nexaBusinessLinks.map((link, idx) => (
+                      {category.businessLinks.map((link, idx) => (
                         <a 
                           key={idx} 
                           href={link.url} 

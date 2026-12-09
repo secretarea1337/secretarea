@@ -80,7 +80,7 @@ const Roadmap: React.FC = () => {
 
           {CATEGORIES.filter(category => category.id !== 'business' && category.title !== 'N E X A 1337' && category.title !== 'SecretArea').map((category, index) => {
             const isHovered = hoveredIndex === index;
-            const itemsCount = category.projects.length + (category.nexaProjects?.length || 0);
+            const itemsCount = category.projects.length + (category.businessProjects?.length || 0);
 
             return (
               <motion.div 
