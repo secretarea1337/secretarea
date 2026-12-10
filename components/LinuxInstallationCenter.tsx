@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useLanguage } from '../src/contexts/LanguageContext';
 import Icon from './Icon';
@@ -254,9 +254,16 @@ const LinuxInstallationCenter: React.FC = () => {
   const [installMethodTab, setInstallMethodTab] = useState<'deb' | 'appimage'>('deb');
   const [completedStages, setCompletedStages] = useState<Record<number, boolean>>({});
   const [activeStage, setActiveStage] = useState<number>(1);
+  const [scrollProgressPct, setScrollProgressPct] = useState<number>(14);
+  const [isProgressStuck, setIsProgressStuck] = useState<boolean>(false);
   const [openTroubleshootingId, setOpenTroubleshootingId] = useState<string | null>(
     g.stage7.items[0]?.id ?? null
   );
+
+  const progressSentinelRef = useRef<HTMLDivElement | null>(null);
+  const stageRowRef = useRef<HTMLDivElement | null>(null);
+  const stageBtnRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const isManualJumpRef = useRef<boolean>(false);
 
   const toggleStageDone = (stageNum: number) => {
     setCompletedStages((prev) => ({ ...prev, [stageNum]: !prev[stageNum] }));
@@ -264,16 +271,104 @@ const LinuxInstallationCenter: React.FC = () => {
 
   const completedCount = Object.values(completedStages).filter(Boolean).length;
 
+  useEffect(() => {
+    let rafId: number | null = null;
+
+    const updateProgressFromScroll = () => {
+      rafId = null;
+
+      if (progressSentinelRef.current) {
+        const sentinelTop = progressSentinelRef.current.getBoundingClientRect().top;
+        setIsProgressStuck(sentinelTop <= 74);
+      }
+
+      if (isManualJumpRef.current) return;
+
+      const stageElements = g.progress.stages
+        .map((st, index) => ({
+          num: index + 1,
+          el: document.getElementById(st.id),
+        }))
+        .filter((item): item is { num: number; el: HTMLElement } => item.el !== null);
+
+      if (stageElements.length === 0) return;
+
+      const triggerLine = window.innerWidth >= 640 ? 235 : 220;
+      let currentStage = 1;
+
+      for (const item of stageElements) {
+        const rect = item.el.getBoundingClientRect();
+        if (rect.top <= triggerLine) {
+          currentStage = item.num;
+        }
+      }
+
+      setActiveStage(currentStage);
+
+      // Compute smooth continuous scroll progress across Stage 1 -> Stage 7
+      const firstRect = stageElements[0].el.getBoundingClientRect();
+      const lastRect = stageElements[stageElements.length - 1].el.getBoundingClientRect();
+      const firstTopDoc = firstRect.top + window.scrollY;
+      const lastBottomDoc = lastRect.bottom + window.scrollY - window.innerHeight * 0.45;
+      const currentDoc = window.scrollY + triggerLine;
+      const span = Math.max(1, lastBottomDoc - firstTopDoc);
+      const rawPct = Math.round(((currentDoc - firstTopDoc) / span) * 100);
+      const clampedPct = Math.max(
+        Math.round((1 / g.progress.stages.length) * 100),
+        Math.min(100, rawPct)
+      );
+      setScrollProgressPct(clampedPct);
+    };
+
+    const handleScrollOrResize = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(updateProgressFromScroll);
+    };
+
+    updateProgressFromScroll();
+    window.addEventListener('scroll', handleScrollOrResize, { passive: true });
+    window.addEventListener('resize', handleScrollOrResize, { passive: true });
+
+    return () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
+      window.removeEventListener('scroll', handleScrollOrResize);
+      window.removeEventListener('resize', handleScrollOrResize);
+    };
+  }, [g.progress.stages]);
+
+  useEffect(() => {
+    const container = stageRowRef.current;
+    const activeBtn = stageBtnRefs.current[activeStage - 1];
+    if (!container || !activeBtn) return;
+
+    // Only horizontally scroll the stage strip when it overflows (mobile/tablet)
+    if (container.scrollWidth > container.clientWidth + 4) {
+      const targetLeft =
+        activeBtn.offsetLeft - container.clientWidth / 2 + activeBtn.clientWidth / 2;
+      container.scrollTo({
+        left: targetLeft,
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      });
+    }
+  }, [activeStage, prefersReducedMotion]);
+
   const jumpToStage = (stageNum: number) => {
     setActiveStage(stageNum);
+    setScrollProgressPct(Math.round((stageNum / g.progress.stages.length) * 100));
     const stageMeta = g.progress.stages[stageNum - 1];
     if (!stageMeta) return;
     const el = document.getElementById(stageMeta.id);
     if (el) {
+      isManualJumpRef.current = true;
       el.scrollIntoView({
         behavior: prefersReducedMotion ? 'auto' : 'smooth',
         block: 'start',
       });
+      window.setTimeout(() => {
+        isManualJumpRef.current = false;
+      }, prefersReducedMotion ? 50 : 650);
     }
   };
 
@@ -328,39 +423,86 @@ const LinuxInstallationCenter: React.FC = () => {
         </div>
       </div>
 
-      {/* WIZARD PROGRESS STEPPER */}
-      <nav
+      {/* STICKY SENTINEL */}
+      <div ref={progressSentinelRef} aria-hidden="true" className="h-px w-full -mb-7 pointer-events-none" />
+
+      {/* STICKY ANIMATED WIZARD PROGRESS STEPPER */}
+      <motion.nav
         aria-label={g.progress.label}
-        className="rounded-2xl bg-slate-100/90 dark:bg-[#090c18] border border-slate-200 dark:border-white/10 p-4 sm:p-5 space-y-4"
+        animate={
+          prefersReducedMotion
+            ? undefined
+            : {
+                y: isProgressStuck ? 0 : 0,
+              }
+        }
+        transition={{ duration: 0.25, ease: EASE_OUT_EXPO }}
+        className={`sticky top-[68px] sm:top-[72px] z-30 rounded-2xl border transition-all duration-300 ${
+          isProgressStuck
+            ? 'bg-white/90 dark:bg-[#090c18]/90 backdrop-blur-xl border-purple-500/35 dark:border-amber-400/35 shadow-xl shadow-purple-950/10 dark:shadow-black/50 p-3 sm:p-4 space-y-2.5'
+            : 'bg-slate-100/90 dark:bg-[#090c18] border-slate-200 dark:border-white/10 p-4 sm:p-5 space-y-3.5'
+        }`}
       >
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider">
-            {g.progress.label}
-          </span>
-          <span className="font-semibold text-purple-700 dark:text-amber-300 tabular-nums">
-            {completedCount} / {g.progress.stages.length} {g.progress.completedCountLabel}
-          </span>
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider shrink-0">
+              {g.progress.label}
+            </span>
+            <span aria-hidden="true" className="text-slate-400">·</span>
+            <AnimatePresence mode="wait">
+              <motion.span
+                key={activeStage}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
+                transition={{ duration: prefersReducedMotion ? 0 : 0.18 }}
+                className="font-bold text-purple-600 dark:text-amber-300 truncate"
+              >
+                {g.progress.stageWord} {activeStage}/7: {g.progress.stages[activeStage - 1]?.shortTitle}
+              </motion.span>
+            </AnimatePresence>
+          </div>
+
+          <div className="flex items-center gap-2.5 shrink-0">
+            <span className="font-semibold text-purple-700 dark:text-amber-300 tabular-nums">
+              {completedCount} / {g.progress.stages.length} {g.progress.completedCountLabel}
+            </span>
+            <span className="px-2 py-0.5 rounded-md bg-purple-600/15 dark:bg-amber-400/15 text-purple-700 dark:text-amber-300 font-mono font-bold tabular-nums">
+              {scrollProgressPct}%
+            </span>
+          </div>
         </div>
 
-        {/* Progress Bar Track */}
-        <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-          <div
-            className="h-full bg-gradient-to-r from-purple-600 to-amber-500 transition-all duration-300"
-            style={{
-              width: `${Math.max(
-                14,
-                Math.round(
-                  ((completedCount > 0 ? completedCount : activeStage) /
-                    g.progress.stages.length) *
-                    100
-                )
-              )}%`,
+        {/* Animated Progress Bar Track */}
+        <div className="relative w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <motion.div
+            className="relative h-full rounded-full bg-gradient-to-r from-purple-600 via-fuchsia-500 to-amber-500 overflow-hidden"
+            initial={false}
+            animate={{
+              width: `${Math.max(scrollProgressPct, Math.round((completedCount / g.progress.stages.length) * 100))}%`,
             }}
-          />
+            transition={
+              prefersReducedMotion
+                ? { duration: 0 }
+                : { type: 'spring', stiffness: 180, damping: 26, mass: 0.7 }
+            }
+          >
+            {!prefersReducedMotion && (
+              <motion.span
+                aria-hidden="true"
+                className="absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/40 to-transparent"
+                animate={{ x: ['-120%', '380%'] }}
+                transition={{ duration: 2.2, repeat: Infinity, ease: 'linear' }}
+              />
+            )}
+          </motion.div>
         </div>
 
         {/* 7 Stage Pills/Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+        <div
+          ref={stageRowRef}
+          className="flex lg:grid lg:grid-cols-7 gap-2 overflow-x-auto lg:overflow-visible no-scrollbar pb-0.5"
+        >
           {g.progress.stages.map((st, index) => {
             const num = index + 1;
             const isDone = Boolean(completedStages[num]);
@@ -369,35 +511,45 @@ const LinuxInstallationCenter: React.FC = () => {
             return (
               <button
                 key={st.id}
+                ref={(el) => {
+                  stageBtnRefs.current[index] = el;
+                }}
                 type="button"
                 onClick={() => jumpToStage(num)}
-                className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border text-start transition-all cursor-pointer ${
+                className={`relative flex items-center gap-2 px-3 py-2 rounded-xl border text-start transition-colors cursor-pointer shrink-0 lg:shrink min-w-[140px] lg:min-w-0 ${
                   isActive
-                    ? 'bg-white dark:bg-purple-950/60 border-purple-500/50 dark:border-amber-400/60 shadow-sm text-slate-900 dark:text-white'
+                    ? 'border-purple-500/60 dark:border-amber-400/60 text-slate-900 dark:text-white shadow-sm'
                     : isDone
                     ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-800 dark:text-emerald-200'
                     : 'bg-white/60 dark:bg-white/[0.03] border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-purple-400/50'
                 }`}
               >
+                {isActive && (
+                  <motion.span
+                    layoutId={prefersReducedMotion ? undefined : 'linux-active-stage-bg'}
+                    transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                    className="absolute inset-0 rounded-xl bg-white dark:bg-purple-950/75 -z-0"
+                  />
+                )}
                 <span
-                  className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-black tabular-nums shrink-0 ${
+                  className={`relative z-10 w-6 h-6 rounded-lg flex items-center justify-center text-xs font-black tabular-nums shrink-0 transition-transform duration-200 ${
                     isDone
                       ? 'bg-emerald-500 text-white'
                       : isActive
-                      ? 'bg-purple-600 text-white'
+                      ? 'bg-gradient-to-br from-purple-600 to-amber-500 text-white scale-105'
                       : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                   }`}
                 >
                   {isDone ? <Icon name="Check" size={13} /> : num}
                 </span>
-                <span className="text-xs font-semibold leading-tight line-clamp-2">
+                <span className="relative z-10 text-xs font-semibold leading-tight line-clamp-2">
                   {st.shortTitle}
                 </span>
               </button>
             );
           })}
         </div>
-      </nav>
+      </motion.nav>
 
       {/* ===================================================================== */}
       {/* STAGE 1: IDENTIFY YOUR LINUX SYSTEM                                   */}
@@ -405,7 +557,7 @@ const LinuxInstallationCenter: React.FC = () => {
       <section
         id={g.progress.stages[0].id}
         onFocus={() => setActiveStage(1)}
-        className="scroll-mt-24 rounded-2xl bg-slate-50/90 dark:bg-[#090c18] border border-slate-200 dark:border-white/10 p-5 sm:p-7 space-y-6"
+        className="scroll-mt-52 sm:scroll-mt-48 rounded-2xl bg-slate-50/90 dark:bg-[#090c18] border border-slate-200 dark:border-white/10 p-5 sm:p-7 space-y-6"
       >
         <StageHeader
           number={1}
@@ -518,7 +670,7 @@ const LinuxInstallationCenter: React.FC = () => {
       <section
         id={g.progress.stages[1].id}
         onFocus={() => setActiveStage(2)}
-        className="scroll-mt-24 rounded-2xl bg-slate-50/90 dark:bg-[#090c18] border border-slate-200 dark:border-white/10 p-5 sm:p-7 space-y-6"
+        className="scroll-mt-52 sm:scroll-mt-48 rounded-2xl bg-slate-50/90 dark:bg-[#090c18] border border-slate-200 dark:border-white/10 p-5 sm:p-7 space-y-6"
       >
         <StageHeader
           number={2}
@@ -685,7 +837,7 @@ const LinuxInstallationCenter: React.FC = () => {
       <section
         id={g.progress.stages[2].id}
         onFocus={() => setActiveStage(3)}
-        className="scroll-mt-24 rounded-2xl bg-slate-50/90 dark:bg-[#090c18] border border-slate-200 dark:border-white/10 p-5 sm:p-7 space-y-6"
+        className="scroll-mt-52 sm:scroll-mt-48 rounded-2xl bg-slate-50/90 dark:bg-[#090c18] border border-slate-200 dark:border-white/10 p-5 sm:p-7 space-y-6"
       >
         <StageHeader
           number={3}
@@ -913,7 +1065,7 @@ const LinuxInstallationCenter: React.FC = () => {
       <section
         id={g.progress.stages[3].id}
         onFocus={() => setActiveStage(4)}
-        className="scroll-mt-24 rounded-2xl bg-slate-50/90 dark:bg-[#090c18] border border-slate-200 dark:border-white/10 p-5 sm:p-7 space-y-6"
+        className="scroll-mt-52 sm:scroll-mt-48 rounded-2xl bg-slate-50/90 dark:bg-[#090c18] border border-slate-200 dark:border-white/10 p-5 sm:p-7 space-y-6"
       >
         <StageHeader
           number={4}
@@ -1097,7 +1249,7 @@ const LinuxInstallationCenter: React.FC = () => {
       <section
         id={g.progress.stages[4].id}
         onFocus={() => setActiveStage(5)}
-        className="scroll-mt-24 rounded-2xl bg-slate-50/90 dark:bg-[#090c18] border border-slate-200 dark:border-white/10 p-5 sm:p-7 space-y-6"
+        className="scroll-mt-52 sm:scroll-mt-48 rounded-2xl bg-slate-50/90 dark:bg-[#090c18] border border-slate-200 dark:border-white/10 p-5 sm:p-7 space-y-6"
       >
         <StageHeader
           number={5}
@@ -1248,7 +1400,7 @@ const LinuxInstallationCenter: React.FC = () => {
       <section
         id={g.progress.stages[5].id}
         onFocus={() => setActiveStage(6)}
-        className="scroll-mt-24 rounded-2xl bg-slate-50/90 dark:bg-[#090c18] border border-slate-200 dark:border-white/10 p-5 sm:p-7 space-y-6"
+        className="scroll-mt-52 sm:scroll-mt-48 rounded-2xl bg-slate-50/90 dark:bg-[#090c18] border border-slate-200 dark:border-white/10 p-5 sm:p-7 space-y-6"
       >
         <StageHeader
           number={6}
@@ -1334,7 +1486,7 @@ const LinuxInstallationCenter: React.FC = () => {
       <section
         id={g.progress.stages[6].id}
         onFocus={() => setActiveStage(7)}
-        className="scroll-mt-24 rounded-2xl bg-slate-50/90 dark:bg-[#090c18] border border-slate-200 dark:border-white/10 p-5 sm:p-7 space-y-6"
+        className="scroll-mt-52 sm:scroll-mt-48 rounded-2xl bg-slate-50/90 dark:bg-[#090c18] border border-slate-200 dark:border-white/10 p-5 sm:p-7 space-y-6"
       >
         <StageHeader
           number={7}
