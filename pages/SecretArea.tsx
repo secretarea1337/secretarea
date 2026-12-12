@@ -1,4 +1,3 @@
-
 import { createPortal } from 'react-dom';
 import { Helmet } from 'react-helmet-async';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
@@ -713,6 +712,8 @@ export interface ResourceItem {
     parts: { id: number, link: string, note?: string }[];
     mirrors: { id: number, link: string, note?: string }[];
     ankerParts: { id: number, link: string, note?: string }[];
+    secretareaParts?: { id: number, link: string, note?: string }[];
+    arabicDlcParts?: { id: number, link: string, note?: string }[];
     dodiParts?: { id: number, link: string, note?: string }[];
     skidrowParts?: { id: number, link: string, note?: string }[];
     steamripParts?: { id: number, link: string, note?: string }[];
@@ -3468,30 +3469,8 @@ const LikeButton = ({ item, t }: { item: ResourceItem, t: any }) => {
         syncLikeStatus();
         window.addEventListener('secretarea_profile_sync', syncLikeStatus);
 
-        let unsubFirestore: (() => void) | null = null;
-        if (auth.currentUser) {
-            try {
-                const userDocRef = doc(db, 'users', auth.currentUser.uid);
-                unsubFirestore = onSnapshot(userDocRef, (snap) => {
-                    if (snap.exists()) {
-                        const data = snap.data();
-                        const likedList = data.liked || data.likedGames || [];
-                        const found = likedList.some((g: any) => {
-                            if (!g) return false;
-                            if (typeof g === 'string') return g.toLowerCase() === String(item.id).toLowerCase();
-                            return (g.id && String(g.id).toLowerCase() === String(item.id).toLowerCase()) ||
-                                   (g.gameId && String(g.gameId).toLowerCase() === String(item.id).toLowerCase()) ||
-                                   (g.name && item.name && String(g.name).toLowerCase().trim() === String(item.name).toLowerCase().trim());
-                        });
-                        setIsLiked(found);
-                    }
-                }, () => {});
-            } catch (e) {}
-        }
-
         return () => {
             window.removeEventListener('secretarea_profile_sync', syncLikeStatus);
-            if (unsubFirestore) unsubFirestore();
         };
     }, [item.id, item.name]);
 
@@ -3802,7 +3781,7 @@ export const ResourceDetailModal: React.FC<{
         languages: 'English',
         repackBy: '',
         galleryImages: [],
-        links: { parts: [], mirrors: [], ankerParts: [] },
+        links: { parts: [], mirrors: [], ankerParts: [], secretareaParts: [], arabicDlcParts: [] },
         isFree: true
       };
     }
@@ -3839,6 +3818,11 @@ export const ResourceDetailModal: React.FC<{
       (current.links?.mirrors && current.links.mirrors.length > 0) || 
       (current.links?.parts && current.links.parts.length > 0) || 
       (current.links?.ankerParts && current.links.ankerParts.length > 0) || 
+      (current.links?.secretareaParts && current.links.secretareaParts.length > 0) || 
+      (current.links?.arabicDlcParts && current.links.arabicDlcParts.length > 0) || 
+      (current.links?.dodiParts && current.links.dodiParts.length > 0) || 
+      (current.links?.skidrowParts && current.links.skidrowParts.length > 0) || 
+      (current.links?.steamripParts && current.links.steamripParts.length > 0) || 
       current.links?.utorrent || 
       current.links?.preInstalled?.download || 
       current.links?.preInstalled?.cloudDrop || 
@@ -3905,7 +3889,7 @@ export const ResourceDetailModal: React.FC<{
           name: resolvedName,
           category: resolvedCategory,
           coverImage: (found.coverImage && !found.coverImage.includes('unsplash.com')) ? found.coverImage : (current.coverImage || found.coverImage),
-          links: (found.links && (found.links.full || found.links.mirrors?.length || found.links.parts?.length || found.links.ankerParts?.length || found.links.dodiParts?.length || found.links.skidrowParts?.length || found.links.steamripParts?.length)) ? found.links : (current.links || { parts: [], mirrors: [], ankerParts: [], dodiParts: [], skidrowParts: [], steamripParts: [] }),
+          links: (found.links && (found.links.full || found.links.mirrors?.length || found.links.parts?.length || found.links.ankerParts?.length || found.links.secretareaParts?.length || found.links.arabicDlcParts?.length || found.links.dodiParts?.length || found.links.skidrowParts?.length || found.links.steamripParts?.length)) ? found.links : (current.links || { parts: [], mirrors: [], ankerParts: [], secretareaParts: [], arabicDlcParts: [], dodiParts: [], skidrowParts: [], steamripParts: [] }),
           description: found.description || current.description,
           repackSize: found.repackSize || current.repackSize,
           originalSize: found.originalSize || current.originalSize,
@@ -3954,7 +3938,7 @@ export const ResourceDetailModal: React.FC<{
 
   // Ensure safe fallback for links to prevent uncaught TypeErrors if links object is missing
   if (item && !item.links) {
-    (item as any).links = { parts: [], mirrors: [], ankerParts: [], dodiParts: [], skidrowParts: [], steamripParts: [] };
+    (item as any).links = { parts: [], mirrors: [], ankerParts: [], secretareaParts: [], arabicDlcParts: [], dodiParts: [], skidrowParts: [], steamripParts: [] };
   }
 
   useEffect(() => {
@@ -4035,34 +4019,8 @@ export const ResourceDetailModal: React.FC<{
     syncFavoriteStatus();
     window.addEventListener('secretarea_profile_sync', syncFavoriteStatus);
 
-    let unsubFirestore: (() => void) | null = null;
-    if (auth.currentUser) {
-      try {
-        const userDocRef = doc(db, 'users', auth.currentUser.uid);
-        unsubFirestore = onSnapshot(userDocRef, (snap) => {
-          if (snap.exists()) {
-            const data = snap.data();
-            const sList = data.stash || [];
-            const fList = data.favorites || data.favoriteGames || [];
-            let inFav = sList.some((s: any) => String(s).toLowerCase() === String(item.id).toLowerCase());
-            if (!inFav) {
-              inFav = fList.some((g: any) => {
-                if (!g) return false;
-                if (typeof g === 'string') return g.toLowerCase() === String(item.id).toLowerCase();
-                return (g.id && String(g.id).toLowerCase() === String(item.id).toLowerCase()) ||
-                       (g.gameId && String(g.gameId).toLowerCase() === String(item.id).toLowerCase()) ||
-                       (g.name && item.name && String(g.name).toLowerCase().trim() === String(item.name).toLowerCase().trim());
-              });
-            }
-            setIsFavorite(inFav);
-          }
-        }, () => {});
-      } catch (e) {}
-    }
-
     return () => {
       window.removeEventListener('secretarea_profile_sync', syncFavoriteStatus);
-      if (unsubFirestore) unsubFirestore();
     };
   }, [item.id, item.name, stash, isGuestMode, currentUser]);
 
@@ -4089,30 +4047,8 @@ export const ResourceDetailModal: React.FC<{
     syncLibraryStatus();
     window.addEventListener('secretarea_profile_sync', syncLibraryStatus);
 
-    let unsubFirestore: (() => void) | null = null;
-    if (auth.currentUser) {
-      try {
-        const userDocRef = doc(db, 'users', auth.currentUser.uid);
-        unsubFirestore = onSnapshot(userDocRef, (snap) => {
-          if (snap.exists()) {
-            const data = snap.data();
-            const libList = data.library || data.libraryGames || [];
-            const found = libList.find((g: any) => {
-              if (!g) return false;
-              if (typeof g === 'string') return g.toLowerCase() === String(item.id).toLowerCase();
-              return (g.id && String(g.id).toLowerCase() === String(item.id).toLowerCase()) ||
-                     (g.gameId && String(g.gameId).toLowerCase() === String(item.id).toLowerCase()) ||
-                     (g.name && item.name && String(g.name).toLowerCase().trim() === String(item.name).toLowerCase().trim());
-            });
-            setCurrentLibraryStatus(found ? (found.status || 'Playing') : null);
-          }
-        }, () => {});
-      } catch (e) {}
-    }
-
     return () => {
       window.removeEventListener('secretarea_profile_sync', syncLibraryStatus);
-      if (unsubFirestore) unsubFirestore();
     };
   }, [item.id, item.name, isGuestMode, currentUser]);
 
@@ -5399,7 +5335,7 @@ export const ResourceDetailModal: React.FC<{
                   </div>
 
                   {/* Download Channels */}
-                  {((item.buttons && item.buttons.length > 0) || (item.links?.ps5Buttons && item.links.ps5Buttons.length > 0) || (item.links?.full) || (item.links?.utorrent) || (item.links?.mirrors && item.links.mirrors.length > 0) || (item.links?.parts && item.links.parts.length > 0) || (item.links?.ankerParts && item.links.ankerParts.length > 0) || (item.links?.dodiParts && item.links.dodiParts.length > 0) || (item.links?.skidrowParts && item.links.skidrowParts.length > 0) || (item.links?.steamripParts && item.links.steamripParts.length > 0) || (item.links?.preInstalled && (item.links.preInstalled.download || item.links.preInstalled.cloudDrop || item.links.preInstalled.torrent))) && (
+                  {((item.buttons && item.buttons.length > 0) || (item.links?.ps5Buttons && item.links.ps5Buttons.length > 0) || (item.links?.full) || (item.links?.utorrent) || (item.links?.mirrors && item.links.mirrors.length > 0) || (item.links?.parts && item.links.parts.length > 0) || (item.links?.ankerParts && item.links.ankerParts.length > 0) || (item.links?.secretareaParts && item.links.secretareaParts.length > 0) || (item.links?.dodiParts && item.links.dodiParts.length > 0) || (item.links?.skidrowParts && item.links.skidrowParts.length > 0) || (item.links?.steamripParts && item.links.steamripParts.length > 0) || (item.links?.preInstalled && (item.links.preInstalled.download || item.links.preInstalled.cloudDrop || item.links.preInstalled.torrent))) && (
                   <div className="py-6 sm:py-12" id="download">
                       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
                           <div className="flex items-center gap-4">
@@ -5455,6 +5391,8 @@ export const ResourceDetailModal: React.FC<{
                                           href={btn.link}
                                           icon="Download"
                                           badge={btn.id === 1 ? 'Primary' : undefined}
+                                          note={btn.note}
+                                          onNoteClick={(note) => setNoteModalContent(note)}
                                           customIcon={<GoDesktopDownload size={24} className="text-white" />}
                                       />
                                   ))}
@@ -5482,6 +5420,8 @@ export const ResourceDetailModal: React.FC<{
                                       href={item.links?.full}
                                       icon={['steamtools', 'architect', 'extra'].includes(item.category) ? "Download" : "Magnet"}
                                       imageUrl={item.category === 'architect' ? "https://cdn-icons-png.flaticon.com/512/8767/8767957.png" : item.category === 'extra' ? "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRh4ru3ji2f7YFR6JYvKnvkM6LRna6RVfnz8J_M7_kbJA&s=10" : item.category === 'steamtools' ? "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTSLGNofupfGH5Rxt7lDZ4dKAzQhOJpRBo4GH5OIXr8pHW11lVdWcWyB1nr&s=10" : "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQncl_6sUpjbAWmRH7VWRzcIHb6rN3ggXVQMESUax-qew&s=10"}
+                                      note={item.links?.fullNote}
+                                      onNoteClick={(note) => setNoteModalContent(note)}
                                       onClick={['steamtools', 'architect', 'extra'].includes(item.category) ? undefined : (e) => {
                                         e.preventDefault();
                                         setTorrentWarningLink(item.links?.full || null);
@@ -5489,6 +5429,36 @@ export const ResourceDetailModal: React.FC<{
                                   />
                               </div>
                           </div>
+                      )}
+
+                      {/* SecretArea Direct Channels (secretarea01, secretarea02, ...) */}
+                      {item.links?.secretareaParts && item.links.secretareaParts.length > 0 && (
+                          <details className="mb-6 group" open>
+                              <summary className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2 cursor-pointer hover:text-slate-700 dark:hover:text-slate-300 transition-colors select-none list-none">
+                                  <Icon name="ChevronRight" size={14} className="group-open:rotate-90 transition-transform" />
+                                  <img src="/images/logo01.png" alt="SecretArea" className="w-4 h-4 rounded-sm object-contain" />
+                                  <span>SecretArea ({item.links.secretareaParts.length})</span>
+                              </summary>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 mt-3">
+                                  {item.links.secretareaParts.map((part, idx) => (
+                                      <DownloadButton
+                                          key={`secretarea_${part.id}_${idx}`}
+                                          label={item.links.secretareaParts!.length === 1 ? 'SecretArea' : `SecretArea ${String(part.id).padStart(2, '0')}`}
+                                          sub={t('Direct Download')}
+                                          href={part.link}
+                                          icon="Wolf"
+                                          customIcon={<img src="/images/logo01.png" alt="SecretArea" className="w-7 h-7 sm:w-8 sm:h-8 object-contain" />}
+                                          badge={idx === 0 ? 'Official' : undefined}
+                                          note={part.note}
+                                          onNoteClick={(note) => setNoteModalContent(note)}
+                                          onClick={/^magnet:/i.test(part.link) ? (e) => {
+                                            e.preventDefault();
+                                            setTorrentWarningLink(part.link);
+                                          } : undefined}
+                                      />
+                                  ))}
+                              </div>
+                          </details>
                       )}
 
                       {/* Magnet / Torrent Download for Tools (Architect) */}
@@ -5777,6 +5747,62 @@ export const ResourceDetailModal: React.FC<{
                           </details>
                       )}
 
+                  </div>
+                  )}
+
+                  {/* Arabic DLC Section */}
+                  {item.links?.arabicDlcParts && item.links.arabicDlcParts.length > 0 && (
+                  <div className="py-6 sm:py-12 border-t border-slate-200 dark:border-slate-800" id="arabic-dlc">
+                      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+                          <div className="flex items-center gap-4">
+                              <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-emerald-500/10 text-emerald-500">
+                                  <Icon name="Globe" size={20} />
+                              </div>
+                              <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+                                  {t('Arabic DLC')}
+                              </h3>
+                          </div>
+                          <span className="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-xs font-bold">
+                              {item.links.arabicDlcParts.length} {item.links.arabicDlcParts.length === 1 ? t('Package') : t('Packages')}
+                          </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5">
+                          {item.links.arabicDlcParts.map((part, idx) => {
+                              const isSteam = part.id === 1;
+                              const isXbox = part.id === 2;
+                              const isPlaystation = part.id === 3;
+                              const platformBadge = isSteam ? 'Steam' : isXbox ? 'Xbox' : isPlaystation ? 'PlayStation' : 'SecretArea';
+                              const customIcon = isSteam ? (
+                                  <Icon name="BrandSteam" size={24} className="text-sky-600 dark:text-sky-400" />
+                              ) : isXbox ? (
+                                  <Icon name="BrandXbox" size={24} className="text-emerald-600 dark:text-emerald-400" />
+                              ) : isPlaystation ? (
+                                  <Icon name="BrandPlaystation" size={24} className="text-indigo-600 dark:text-indigo-400" />
+                              ) : (
+                                  <img src="/images/logo01.png" alt="SecretArea" className="w-7 h-7 sm:w-8 sm:h-8 object-contain" />
+                              );
+
+                              return (
+                                  <DownloadButton
+                                      key={`arabic_dlc_${part.id}_${idx}`}
+                                      label={`DLC ${part.id}`}
+                                      sub={t('Arabic DLC')}
+                                      href={part.link}
+                                      icon={isSteam ? 'BrandSteam' : isXbox ? 'BrandXbox' : isPlaystation ? 'BrandPlaystation' : 'Wolf'}
+                                      customIcon={customIcon}
+                                      badge={platformBadge}
+                                      secondary
+                                      note={part.note}
+                                      onNoteClick={(note) => setNoteModalContent(note)}
+                                      onClick={/^magnet:/i.test(part.link) ? (e) => {
+                                        e.preventDefault();
+                                        setTorrentWarningLink(part.link);
+                                      } : undefined}
+                                  />
+                              );
+                          })}
+                      </div>
                   </div>
                   )}
 
@@ -6248,8 +6274,10 @@ const DownloadButton: React.FC<{
   onNoteClick?: (note: string) => void;
   onClick?: (e: React.MouseEvent) => void;
 }> = ({ label, sub, href, icon, imageUrl, customIcon, secondary, note, badge, onNoteClick, onClick }) => {
+  const { t } = useLanguage();
   const validNote = note && note.trim().toLowerCase() !== 'undefined' && note.trim() !== '-' && note.trim() !== '' ? note.trim() : null;
-  const isShortNote = validNote && validNote.length <= 50;
+  const showInlineNote = Boolean(validNote && validNote !== label.trim());
+  const isLongNote = Boolean(validNote && (validNote.length > 75 || validNote.includes('\n')));
 
   return (
     <div className={`group relative flex items-center justify-between gap-2 sm:gap-4 p-4 rounded-xl border transition-all hover:scale-[1.02] active:scale-[0.98] ${
@@ -6264,7 +6292,7 @@ const DownloadButton: React.FC<{
         target="_blank"
         rel="noreferrer"
         className="absolute inset-0 z-0 rounded-xl"
-        title={note}
+        title={validNote || undefined}
       ></a>
 
       <div className="relative z-10 flex items-center gap-3 sm:gap-4 min-w-0 pointer-events-none flex-1">
@@ -6293,20 +6321,21 @@ const DownloadButton: React.FC<{
               </span>
             )}
           </div>
-          {validNote && isShortNote && (
-            <div className={`text-[10px] sm:text-xs font-bold mt-0.5 line-clamp-2 leading-tight ${secondary ? 'text-slate-500 dark:text-slate-400' : 'text-primary-600 dark:text-primary-400'}`}>
-              {note}
+          {showInlineNote && (
+            <div className="mt-1 flex items-start gap-1.5 text-[11px] sm:text-xs font-bold text-red-600 dark:text-red-400 leading-snug">
+              <Icon name="AlertTriangle" size={13} className="shrink-0 mt-0.5 text-red-600 dark:text-red-400" />
+              <span className="line-clamp-2 break-words">{validNote}</span>
             </div>
           )}
         </div>
       </div>
         
       <div className="relative z-10 flex items-center gap-1.5 sm:gap-2 shrink-0">
-        {!isShortNote && validNote && (
+        {validNote && isLongNote && onNoteClick && (
           <button 
-            onClick={(e) => { e.preventDefault(); e.stopPropagation(); onNoteClick?.(note); }}
-            className="w-8 h-8 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-500/20 flex items-center justify-center transition-colors pointer-events-auto border border-blue-500/20 shrink-0 shadow-sm"
-            title="Read Note"
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); onNoteClick(validNote); }}
+            className="w-8 h-8 rounded-full bg-red-500/15 text-red-600 dark:text-red-400 hover:bg-red-500/25 flex items-center justify-center transition-colors pointer-events-auto border border-red-500/30 shrink-0 shadow-sm"
+            title={t('Note') || 'Read Note'}
           >
             <Icon name="Info" size={16} />
           </button>
@@ -7221,7 +7250,7 @@ const SecretArea: React.FC<SecretAreaProps> = ({ isTerminalRoute = false }) => {
           repackBy: gd.repackBy || '',
           galleryImages: gd.galleryImages || [gd.coverImage || ''],
           isFree: true,
-          links: gd.links || { parts: [], mirrors: [], ankerParts: [] }
+          links: gd.links || { parts: [], mirrors: [], ankerParts: [], secretareaParts: [], arabicDlcParts: [] }
         } as ResourceItem;
       }
 
@@ -8464,6 +8493,8 @@ const SecretArea: React.FC<SecretAreaProps> = ({ isTerminalRoute = false }) => {
           const partsArr: { id: number, link: string, note?: string }[] = [];
           const mirrorsArr: { id: number, link: string, note?: string }[] = [];
           const ankerArr: { id: number, link: string, note?: string }[] = [];
+          const secretareaArr: { id: number, link: string, note?: string }[] = [];
+          const arabicDlcArr: { id: number, link: string, note?: string }[] = [];
           const dodiArr: { id: number, link: string, note?: string }[] = [];
           const skidrowArr: { id: number, link: string, note?: string }[] = [];
           const steamripArr: { id: number, link: string, note?: string }[] = [];
@@ -8472,8 +8503,11 @@ const SecretArea: React.FC<SecretAreaProps> = ({ isTerminalRoute = false }) => {
               if (!val) return { link: '', note: '' };
               val = val.trim();
               if (val.includes('|')) {
-                  const parts = val.split('|');
-                  return { link: parts[0].trim(), note: parts[1].trim() };
+                  const parts = val.split('|').map(p => p.trim());
+                  if (parts.length >= 2 && !/^(https?:\/\/|magnet:\?)/i.test(parts[0]) && /^(https?:\/\/|magnet:\?)/i.test(parts[1])) {
+                      return { link: parts[1], note: parts.slice(2).join(' | ').trim() || parts[0] };
+                  }
+                  return { link: parts[0], note: parts.slice(1).join(' | ').trim() };
               }
               
               const singleQuoteMatch = val.match(/^(.*?)\s+'([^']+)'\s*$/);
@@ -8491,7 +8525,7 @@ const SecretArea: React.FC<SecretAreaProps> = ({ isTerminalRoute = false }) => {
                   return { link: parenMatch[1].trim(), note: parenMatch[2].trim() };
               }
 
-              const spaceMatch = val.match(/^(https?:\/\/[^\s]+)\s+(.+)$/);
+              const spaceMatch = val.match(/^((?:https?:\/\/|magnet:\?)[^\s]+)\s+(.+)$/i);
               if (spaceMatch) {
                   return { link: spaceMatch[1].trim(), note: spaceMatch[2].trim() };
               }
@@ -8556,6 +8590,102 @@ const SecretArea: React.FC<SecretAreaProps> = ({ isTerminalRoute = false }) => {
                   srVal = extracted.link;
                   if (extracted.note) srNote = extracted.note;
                   steamripArr.push({ id: i, link: srVal, note: srNote });
+              }
+          }
+
+          // SecretArea Direct Columns (secretarea01, secretarea02, ...)
+          const seenSecretAreaIds = new Set<number>();
+          Object.keys(row).forEach(rawKey => {
+              const cleanKey = rawKey.toLowerCase().replace(/[^a-z0-9]/g, '');
+              const saMatch = cleanKey.match(/^secretarea(\d+)$/);
+              if (saMatch) {
+                  const idxNum = parseInt(saMatch[1], 10);
+                  if (!seenSecretAreaIds.has(idxNum)) {
+                      const rawCell = String(row[rawKey] || '').trim();
+                      if (rawCell) {
+                          const paddedNum = String(idxNum).padStart(2, '0');
+                          const extracted = extractNote(rawCell);
+                          const colNote = (
+                              getVal(`secretareaNote${idxNum}`) ||
+                              getVal(`secretareaNote${paddedNum}`) ||
+                              getVal(`secretareaNotes${idxNum}`) ||
+                              getVal(`secretareaNotes${paddedNum}`) ||
+                              getVal(`secretarea${idxNum}Note`) ||
+                              getVal(`secretarea${paddedNum}Note`) ||
+                              getVal(`secretarea${idxNum}Notes`) ||
+                              getVal(`secretarea${paddedNum}Notes`) ||
+                              ''
+                          ).toString().trim();
+                          secretareaArr.push({
+                              id: idxNum,
+                              link: extracted.link,
+                              note: extracted.note || colNote || undefined
+                          });
+                          seenSecretAreaIds.add(idxNum);
+                      }
+                  }
+              }
+          });
+          secretareaArr.sort((a, b) => a.id - b.id);
+          if (secretareaArr.length === 0) {
+              const singleSecretArea = getVal('secretarea') || getVal('secret area');
+              if (singleSecretArea) {
+                  const ext = extractNote(String(singleSecretArea));
+                  const colNote = (getVal('secretareaNote') || getVal('secretareaNotes') || '').toString().trim();
+                  secretareaArr.push({
+                      id: 1,
+                      link: ext.link,
+                      note: ext.note || colNote || undefined
+                  });
+              }
+          }
+
+          // Arabic DLC Columns ("DLC 1", "DLC 2", "DLC 3", "DLC 4", ...)
+          const seenArabicDlcIds = new Set<number>();
+          Object.keys(row).forEach(rawKey => {
+              const cleanKey = rawKey.toLowerCase().replace(/[^a-z0-9]/g, '');
+              const dlcMatch = cleanKey.match(/^(?:arabic)?dlc(\d+)$/);
+              if (dlcMatch) {
+                  const idxNum = parseInt(dlcMatch[1], 10);
+                  if (!seenArabicDlcIds.has(idxNum)) {
+                      const rawCell = String(row[rawKey] || '').trim();
+                      if (rawCell) {
+                          const paddedNum = String(idxNum).padStart(2, '0');
+                          const extracted = extractNote(rawCell);
+                          const colNote = (
+                              getVal(`dlcNote${idxNum}`) ||
+                              getVal(`dlcNote${paddedNum}`) ||
+                              getVal(`dlcNotes${idxNum}`) ||
+                              getVal(`dlcNotes${paddedNum}`) ||
+                              getVal(`dlc${idxNum}Note`) ||
+                              getVal(`dlc${paddedNum}Note`) ||
+                              getVal(`dlc${idxNum}Notes`) ||
+                              getVal(`dlc${paddedNum}Notes`) ||
+                              getVal(`arabicDlcNote${idxNum}`) ||
+                              getVal(`arabicDlcNote${paddedNum}`) ||
+                              ''
+                          ).toString().trim();
+                          arabicDlcArr.push({
+                              id: idxNum,
+                              link: extracted.link,
+                              note: extracted.note || colNote || undefined
+                          });
+                          seenArabicDlcIds.add(idxNum);
+                      }
+                  }
+              }
+          });
+          arabicDlcArr.sort((a, b) => a.id - b.id);
+          if (arabicDlcArr.length === 0) {
+              const singleArabicDlc = getVal('arabicdlc') || getVal('arabic dlc');
+              if (singleArabicDlc && /^(https?:\/\/|magnet:\?)/i.test(String(singleArabicDlc).trim())) {
+                  const ext = extractNote(String(singleArabicDlc));
+                  const colNote = (getVal('arabicDlcNote') || getVal('dlcNote') || '').toString().trim();
+                  arabicDlcArr.push({
+                      id: 1,
+                      link: ext.link,
+                      note: ext.note || colNote || undefined
+                  });
               }
           }
 
@@ -8788,17 +8918,34 @@ const SecretArea: React.FC<SecretAreaProps> = ({ isTerminalRoute = false }) => {
             isFree: String(isFreeRaw).toLowerCase() === 'true' || String(isFreeRaw).toLowerCase() === 'yes' || String(isFreeRaw).toLowerCase() === 'free' || String(isFreeRaw) === '0',
             toolsNeeded: toolsParsed,
             buttons: ps5Buttons,
-            links: { 
+            links: (() => {
+              const rawFullVal = getVal('full') || (targetKey === 'ps5' && ps5Buttons.length > 0 ? ps5Buttons[0].link : '');
+              const extractedFull = rawFullVal ? extractNote(String(rawFullVal)) : { link: '', note: '' };
+              const resolvedFull = extractedFull.link || undefined;
+              const resolvedFullNote = (
+                getVal('fullNote') ||
+                getVal('fullNotes') ||
+                getVal('full_note') ||
+                getVal('directFullNote') ||
+                getVal('directFullNotes') ||
+                extractedFull.note ||
+                getVal('notes') ||
+                getVal('note') ||
+                ''
+              ).toString().trim() || undefined;
+              return { 
               parts: partsArr,
               mirrors: mirrorsArr,
               ankerParts: ankerArr,
+              secretareaParts: secretareaArr,
+              arabicDlcParts: arabicDlcArr,
               dodiParts: dodiArr,
               skidrowParts: skidrowArr,
               steamripParts: steamripArr,
               buttons: ps5Buttons,
               ps5Buttons: ps5Buttons,
-              full: getVal('full') || (targetKey === 'ps5' && ps5Buttons.length > 0 ? ps5Buttons[0].link : undefined), 
-              fullNote: getVal('fullNote') || getVal('note'),
+              full: resolvedFull, 
+              fullNote: resolvedFullNote,
               tutorial: getVal('tutorial'), 
               dlc: getVal('dlc'), 
               trailer: getVal('trailer'),
@@ -8816,7 +8963,8 @@ const SecretArea: React.FC<SecretAreaProps> = ({ isTerminalRoute = false }) => {
                 (row && (row['µTorrent'] || row['utorrent'] || row['magnet'] || row['Torrent'])) ||
                 ''
               ).toString().trim() || undefined
-            }
+              };
+            })()
           };
         }).reverse();
         transformed[targetKey] = [...transformed[targetKey], ...newItems];
@@ -8870,6 +9018,264 @@ const SecretArea: React.FC<SecretAreaProps> = ({ isTerminalRoute = false }) => {
             } else if (isSteamrip) {
               matched.links.steamripParts = [...(matched.links.steamripParts || []), ...extractedParts];
             }
+          }
+        }
+      });
+    });
+
+    // Merge dedicated SecretArea tabs: "secretarea", "secretarea01", "secretarea02", ...
+    const extractNoteFromTabCell = (val: string) => {
+      if (!val) return { link: '', note: '' };
+      val = val.trim();
+      if (val.includes('|')) {
+        const parts = val.split('|').map(p => p.trim());
+        if (parts.length >= 2 && !/^(https?:\/\/|magnet:\?)/i.test(parts[0]) && /^(https?:\/\/|magnet:\?)/i.test(parts[1])) {
+          return { link: parts[1], note: parts.slice(2).join(' | ').trim() || parts[0] };
+        }
+        return { link: parts[0], note: parts.slice(1).join(' | ').trim() };
+      }
+      const singleQuoteMatch = val.match(/^(.*?)\s+'([^']+)'\s*$/);
+      if (singleQuoteMatch) return { link: singleQuoteMatch[1].trim(), note: singleQuoteMatch[2].trim() };
+      const quoteMatch = val.match(/^(.*?)\s+"([^"]+)"\s*$/);
+      if (quoteMatch) return { link: quoteMatch[1].trim(), note: quoteMatch[2].trim() };
+      const parenMatch = val.match(/^(.*?)\s+\(([^)]+)\)\s*$/);
+      if (parenMatch) return { link: parenMatch[1].trim(), note: parenMatch[2].trim() };
+      const spaceMatch = val.match(/^((?:https?:\/\/|magnet:\?)[^\s]+)\s+(.+)$/i);
+      if (spaceMatch) return { link: spaceMatch[1].trim(), note: spaceMatch[2].trim() };
+      return { link: val.trim(), note: '' };
+    };
+
+    const secretAreaTabKeys = Object.keys(data)
+      .filter(tabKey => /^secretarea(\d*)$/i.test(tabKey.toLowerCase().replace(/[^a-z0-9]/g, '')))
+      .sort((a, b) => {
+        const numA = parseInt(a.replace(/\D/g, '') || '0', 10);
+        const numB = parseInt(b.replace(/\D/g, '') || '0', 10);
+        return numA - numB;
+      });
+
+    secretAreaTabKeys.forEach(tabKey => {
+      const normKey = tabKey.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const tabNumMatch = normKey.match(/^secretarea(\d+)$/);
+      const tabPartNum = tabNumMatch ? parseInt(tabNumMatch[1], 10) : null;
+      const rows = data[tabKey];
+      if (!Array.isArray(rows)) return;
+
+      rows.forEach((row: any) => {
+        if (!row || typeof row !== 'object') return;
+        const getVal = (k: string) => {
+          const nk = k.toLowerCase().replace(/[^a-z0-9]/g, '');
+          const found = Object.keys(row).find(x => x.toLowerCase().replace(/[^a-z0-9]/g, '') === nk);
+          return found ? String(row[found] || '').trim() : '';
+        };
+
+        const rowName = getVal('name') || getVal('title') || getVal('game') || '';
+        const rowId = getVal('id') || getVal('gameId') || '';
+        if (!rowName && !rowId) return;
+
+        const extractedParts: { id: number, link: string, note?: string }[] = [];
+        const seenIds = new Set<number>();
+
+        // Scan any secretarea01, secretarea02... columns on the row
+        Object.keys(row).forEach(rawKey => {
+          const cleanKey = rawKey.toLowerCase().replace(/[^a-z0-9]/g, '');
+          const m = cleanKey.match(/^secretarea(\d+)$/);
+          if (m) {
+            const idxNum = parseInt(m[1], 10);
+            const rawVal = String(row[rawKey] || '').trim();
+            if (rawVal && !seenIds.has(idxNum)) {
+              const ext = extractNoteFromTabCell(rawVal);
+              const paddedNum = String(idxNum).padStart(2, '0');
+              const colNote = (
+                getVal(`secretareaNote${idxNum}`) ||
+                getVal(`secretareaNote${paddedNum}`) ||
+                getVal(`secretarea${idxNum}Note`) ||
+                getVal(`secretarea${paddedNum}Note`) ||
+                getVal(`note${idxNum}`) ||
+                getVal(`note${paddedNum}`) ||
+                getVal('notes') ||
+                getVal('note') ||
+                ''
+              ).trim();
+              extractedParts.push({ id: idxNum, link: ext.link, note: ext.note || colNote || undefined });
+              seenIds.add(idxNum);
+            }
+          }
+        });
+
+        // If tab itself is named secretarea01 / secretarea02, support generic link/url/download/full + note/notes columns
+        if (extractedParts.length === 0) {
+          if (tabPartNum !== null) {
+            const rawVal = getVal('link') || getVal('url') || getVal('download') || getVal('full') || getVal('secretarea') || getVal('part1') || getVal('mirror1');
+            if (rawVal) {
+              const ext = extractNoteFromTabCell(rawVal);
+              const paddedTab = String(tabPartNum).padStart(2, '0');
+              const colNote = (
+                getVal('notes') ||
+                getVal('note') ||
+                getVal(`note${tabPartNum}`) ||
+                getVal(`note${paddedTab}`) ||
+                getVal('secretareaNote') ||
+                ''
+              ).trim();
+              extractedParts.push({ id: tabPartNum, link: ext.link, note: ext.note || colNote || undefined });
+            }
+          } else {
+            for (let i = 1; i <= 50; i++) {
+              const paddedI = String(i).padStart(2, '0');
+              const rawVal = getVal(`part${i}`) || getVal(`part${paddedI}`) || getVal(`link${i}`) || getVal(`link${paddedI}`) || getVal(`mirror${i}`) || (i === 1 ? (getVal('link') || getVal('url') || getVal('download') || getVal('full') || getVal('secretarea')) : '');
+              if (rawVal) {
+                const ext = extractNoteFromTabCell(rawVal);
+                const colNote = (getVal(`note${i}`) || getVal(`note${paddedI}`) || getVal(`notes${i}`) || getVal(`partNote${i}`) || (i === 1 ? (getVal('notes') || getVal('note')) : '') || '').trim();
+                extractedParts.push({ id: i, link: ext.link, note: ext.note || colNote || undefined });
+              }
+            }
+          }
+        }
+
+        if (extractedParts.length === 0) return;
+
+        const cleanRowName = rowName.toLowerCase().replace(/[^a-z0-9]/g, '');
+        const rowCatHint = (getVal('category') || getVal('type') || '').toLowerCase();
+        const categoriesToCheck = (['game', 'hypervisor', 'steamtools', 'architect', 'extra', 'ps5'] as const);
+        for (const cat of categoriesToCheck) {
+          if (rowCatHint && !cat.includes(rowCatHint) && !rowCatHint.includes(cat)) continue;
+          const matched = transformed[cat].find(item => {
+            if (rowId) {
+              const itemLow = item.id.toLowerCase();
+              const rowLow = rowId.toLowerCase();
+              if (itemLow === rowLow || item.gameId?.toLowerCase() === rowLow) return true;
+              // Allow numeric ID match on 'game' tab (or when category hint is given)
+              if (/^\d+$/.test(rowLow) && (cat === 'game' || Boolean(rowCatHint)) && itemLow.replace(/^[a-z]+/, '') === rowLow) return true;
+            }
+            if (cleanRowName && item.name.toLowerCase().replace(/[^a-z0-9]/g, '') === cleanRowName) return true;
+            return false;
+          });
+          if (matched) {
+            const existing = matched.links.secretareaParts || [];
+            const mergedMap = new Map<number, { id: number, link: string, note?: string }>();
+            existing.forEach(p => mergedMap.set(p.id, p));
+            extractedParts.forEach(p => {
+              const prev = mergedMap.get(p.id);
+              mergedMap.set(p.id, prev ? { ...p, note: p.note || prev.note } : p);
+            });
+            matched.links.secretareaParts = Array.from(mergedMap.values()).sort((a, b) => a.id - b.id);
+          }
+        }
+      });
+    });
+
+    // Merge dedicated Arabic DLC tabs: "Arabic DLC", "DLC", "DLC 1", "DLC 2", ...
+    const arabicDlcTabKeys = Object.keys(data)
+      .filter(tabKey => /^(?:arabic)?dlc(\d*)$/i.test(tabKey.toLowerCase().replace(/[^a-z0-9]/g, '')))
+      .sort((a, b) => {
+        const numA = parseInt(a.replace(/\D/g, '') || '0', 10);
+        const numB = parseInt(b.replace(/\D/g, '') || '0', 10);
+        return numA - numB;
+      });
+
+    arabicDlcTabKeys.forEach(tabKey => {
+      const normKey = tabKey.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const tabNumMatch = normKey.match(/^(?:arabic)?dlc(\d+)$/);
+      const tabPartNum = tabNumMatch ? parseInt(tabNumMatch[1], 10) : null;
+      const rows = data[tabKey];
+      if (!Array.isArray(rows)) return;
+
+      rows.forEach((row: any) => {
+        if (!row || typeof row !== 'object') return;
+        const getVal = (k: string) => {
+          const nk = k.toLowerCase().replace(/[^a-z0-9]/g, '');
+          const found = Object.keys(row).find(x => x.toLowerCase().replace(/[^a-z0-9]/g, '') === nk);
+          return found ? String(row[found] || '').trim() : '';
+        };
+
+        const rowName = getVal('name') || getVal('title') || getVal('game') || '';
+        const rowId = getVal('id') || getVal('gameId') || '';
+        if (!rowName && !rowId) return;
+
+        const extractedParts: { id: number, link: string, note?: string }[] = [];
+        const seenIds = new Set<number>();
+
+        Object.keys(row).forEach(rawKey => {
+          const cleanKey = rawKey.toLowerCase().replace(/[^a-z0-9]/g, '');
+          const m = cleanKey.match(/^(?:arabic)?dlc(\d+)$/);
+          if (m) {
+            const idxNum = parseInt(m[1], 10);
+            const rawVal = String(row[rawKey] || '').trim();
+            if (rawVal && !seenIds.has(idxNum)) {
+              const ext = extractNoteFromTabCell(rawVal);
+              const paddedNum = String(idxNum).padStart(2, '0');
+              const colNote = (
+                getVal(`dlcNote${idxNum}`) ||
+                getVal(`dlcNote${paddedNum}`) ||
+                getVal(`dlc${idxNum}Note`) ||
+                getVal(`dlc${paddedNum}Note`) ||
+                getVal(`note${idxNum}`) ||
+                getVal(`note${paddedNum}`) ||
+                getVal('notes') ||
+                getVal('note') ||
+                ''
+              ).trim();
+              extractedParts.push({ id: idxNum, link: ext.link, note: ext.note || colNote || undefined });
+              seenIds.add(idxNum);
+            }
+          }
+        });
+
+        if (extractedParts.length === 0) {
+          if (tabPartNum !== null) {
+            const rawVal = getVal('link') || getVal('url') || getVal('download') || getVal('full') || getVal('dlc') || getVal('part1') || getVal('mirror1');
+            if (rawVal) {
+              const ext = extractNoteFromTabCell(rawVal);
+              const paddedTab = String(tabPartNum).padStart(2, '0');
+              const colNote = (
+                getVal('notes') ||
+                getVal('note') ||
+                getVal(`note${tabPartNum}`) ||
+                getVal(`note${paddedTab}`) ||
+                getVal('dlcNote') ||
+                ''
+              ).trim();
+              extractedParts.push({ id: tabPartNum, link: ext.link, note: ext.note || colNote || undefined });
+            }
+          } else {
+            for (let i = 1; i <= 50; i++) {
+              const paddedI = String(i).padStart(2, '0');
+              const rawVal = getVal(`part${i}`) || getVal(`part${paddedI}`) || getVal(`link${i}`) || getVal(`link${paddedI}`) || (i === 1 ? (getVal('link') || getVal('url') || getVal('download') || getVal('full') || getVal('dlc')) : '');
+              if (rawVal) {
+                const ext = extractNoteFromTabCell(rawVal);
+                const colNote = (getVal(`note${i}`) || getVal(`note${paddedI}`) || getVal(`notes${i}`) || (i === 1 ? (getVal('notes') || getVal('note')) : '') || '').trim();
+                extractedParts.push({ id: i, link: ext.link, note: ext.note || colNote || undefined });
+              }
+            }
+          }
+        }
+
+        if (extractedParts.length === 0) return;
+
+        const cleanRowName = rowName.toLowerCase().replace(/[^a-z0-9]/g, '');
+        const rowCatHint = (getVal('category') || getVal('type') || '').toLowerCase();
+        const categoriesToCheck = (['game', 'hypervisor', 'steamtools', 'architect', 'extra', 'ps5'] as const);
+        for (const cat of categoriesToCheck) {
+          if (rowCatHint && !cat.includes(rowCatHint) && !rowCatHint.includes(cat)) continue;
+          const matched = transformed[cat].find(item => {
+            if (rowId) {
+              const itemLow = item.id.toLowerCase();
+              const rowLow = rowId.toLowerCase();
+              if (itemLow === rowLow || item.gameId?.toLowerCase() === rowLow) return true;
+              if (/^\d+$/.test(rowLow) && (cat === 'game' || Boolean(rowCatHint)) && itemLow.replace(/^[a-z]+/, '') === rowLow) return true;
+            }
+            if (cleanRowName && item.name.toLowerCase().replace(/[^a-z0-9]/g, '') === cleanRowName) return true;
+            return false;
+          });
+          if (matched) {
+            const existing = matched.links.arabicDlcParts || [];
+            const mergedMap = new Map<number, { id: number, link: string, note?: string }>();
+            existing.forEach(p => mergedMap.set(p.id, p));
+            extractedParts.forEach(p => {
+              const prev = mergedMap.get(p.id);
+              mergedMap.set(p.id, prev ? { ...p, note: p.note || prev.note } : p);
+            });
+            matched.links.arabicDlcParts = Array.from(mergedMap.values()).sort((a, b) => a.id - b.id);
           }
         }
       });
