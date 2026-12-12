@@ -399,7 +399,7 @@ export function subscribeReports(onUpdate: (reports: ItemReport[]) => void): () 
         },
         (error) => {
           const code = (error as any)?.code;
-          if (code !== 'permission-denied') {
+          if (code && code !== 'permission-denied' && code !== 'unavailable' && code !== 'cancelled') {
             handleFirestoreError(error, OperationType.LIST, 'reports');
           }
           onUpdate(getCachedReports());
@@ -776,7 +776,10 @@ export function subscribeItemFixes(onUpdate: (fixes: Record<string, ItemFix>) =>
         onUpdate(fixes);
       },
       (error) => {
-        handleFirestoreError(error, OperationType.LIST, 'item_fixes');
+        const code = (error as any)?.code;
+        if (code && code !== 'unavailable' && code !== 'cancelled') {
+          handleFirestoreError(error, OperationType.LIST, 'item_fixes');
+        }
         onUpdate(getCachedFixes());
       }
     );
