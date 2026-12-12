@@ -1,3 +1,4 @@
+
 import { createPortal } from 'react-dom';
 import { Helmet } from 'react-helmet-async';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
@@ -721,6 +722,7 @@ export interface ResourceItem {
     ps5Buttons?: Ps5Button[];
     full?: string;
     fullNote?: string;
+    secretAreaSays?: string;
         tutorial?: string; 
     dlc?: string;
     trailer?: string;
@@ -5094,15 +5096,15 @@ export const ResourceDetailModal: React.FC<{
             </div>
           )}
 
-          {/* SecretArea message note if available */}
-          {item.links?.fullNote && (
+          {/* SecretArea message note if explicitly set via a dedicated says column */}
+          {item.links?.secretAreaSays && (
               <div className="w-full bg-blue-50 dark:bg-blue-900/10 border border-blue-200 dark:border-blue-900/30 rounded-xl p-4 flex gap-4">
                  <div className="text-blue-500 shrink-0">
                      <Icon name="Info" size={24} />
                  </div>
                  <div>
                      <h4 className="text-sm font-bold text-blue-900 dark:text-blue-400 uppercase tracking-widest mb-1">{t('SecretArea Says')}</h4>
-                     <p className="text-sm text-blue-800 dark:text-blue-300">{item.links?.fullNote}</p>
+                     <p className="text-sm text-blue-800 dark:text-blue-300">{item.links.secretAreaSays}</p>
                  </div>
               </div>
           )}
@@ -8946,6 +8948,7 @@ const SecretArea: React.FC<SecretAreaProps> = ({ isTerminalRoute = false }) => {
               ps5Buttons: ps5Buttons,
               full: resolvedFull, 
               fullNote: resolvedFullNote,
+              secretAreaSays: (getVal('secretareaSays') || getVal('secretarea_says') || getVal('says') || '').toString().trim() || undefined,
               tutorial: getVal('tutorial'), 
               dlc: getVal('dlc'), 
               trailer: getVal('trailer'),
