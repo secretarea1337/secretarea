@@ -8,7 +8,7 @@ import {
   signOut as firebaseSignOut, 
   onAuthStateChanged as firebaseOnAuthStateChanged 
 } from 'firebase/auth';
-import { initializeFirestore, getFirestore, doc } from 'firebase/firestore';
+import { initializeFirestore, getFirestore, setLogLevel } from 'firebase/firestore';
 
 export const firebaseConfig = {
   apiKey: "AIzaSyCs7GCq4TKOqjaEo7OsoQ6RkGhaT1m0bXw",
@@ -22,12 +22,16 @@ export const firebaseConfig = {
 // Initialize Firebase App
 export const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 
+try {
+  setLogLevel('error');
+} catch {}
+
 // Initialize Firebase Auth & Firestore
 export const auth = getAuth(app);
 export const db = (() => {
   try {
     return initializeFirestore(app, {
-      experimentalForceLongPolling: true,
+      experimentalAutoDetectLongPolling: true,
       ignoreUndefinedProperties: true
     });
   } catch {
