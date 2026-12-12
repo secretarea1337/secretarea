@@ -1,4 +1,4 @@
-import { db, auth } from '../firebase';
+import { db, auth, fetchFirestoreCollectionRest } from '../firebase';
 import { isUserAdmin, getLocalProfile } from './userService';
 import { 
   collection, 
@@ -755,41 +755,83 @@ export async function deleteReportsByItemId(itemId: string): Promise<void> {
   }
 }
 
+let itemFixesFetchPromise: Promise<Record<string, ItemFix> | null> | null = null;
+let itemFixesLastFetchedAt = 0;
+
+async function fetchItemFixesOnce(): Promise<Record<string, ItemFix> | null> {
+  const now = Date.now();
+  if (now - itemFixesLastFetchedAt < 60_000) {
+    return getCachedFixes();
+  }
+  if (itemFixesFetchPromise) return itemFixesFetchPromise;
+
+  itemFixesFetchPromise = (async () => {
+    const fixes: Record<string, ItemFix> = { ...getCachedFixes() };
+    let loaded = false;
+    try {
+      const colRef = collection(db, 'item_fixes');
+      const snapshot = await getDocs(colRef);
+      snapshot.forEach((d) => {
+        fixes[d.id] = d.data() as ItemFix;
+      });
+      loaded = true;
+    } catch {
+      // Fallback to public Firestore REST API if SDK client is offline/blocked
+    }
+
+    if (!loaded) {
+      const restDocs = await fetchFirestoreCollectionRest('item_fixes', 300);
+      if (restDocs.length > 0) {
+        restDocs.forEach((entry) => {
+          fixes[entry.id] = entry.data as ItemFix;
+        });
+        loaded = true;
+      }
+    }
+
+    if (loaded) {
+      saveCachedFixes(fixes);
+      itemFixesLastFetchedAt = Date.now();
+      return fixes;
+    }
+    return null;
+  })().finally(() => {
+    itemFixesFetchPromise = null;
+  });
+
+  return itemFixesFetchPromise;
+}
+
 /**
- * Real-time subscription to item fixes so detail pages show updated links immediately.
+ * Subscription to item fixes so detail pages show updated links immediately.
  */
 export function subscribeItemFixes(onUpdate: (fixes: Record<string, ItemFix>) => void): () => void {
   // Initial cached emit
-  const initialCache = getCachedFixes();
-  onUpdate(initialCache);
+  onUpdate(getCachedFixes());
 
-  try {
-    const colRef = collection(db, 'item_fixes');
-    const unsubscribe = onSnapshot(
-      colRef,
-      (snapshot) => {
-        const fixes: Record<string, ItemFix> = { ...getCachedFixes() };
-        snapshot.forEach((d) => {
-          fixes[d.id] = d.data() as ItemFix;
-        });
-        saveCachedFixes(fixes);
-        onUpdate(fixes);
-      },
-      (error) => {
-        const code = (error as any)?.code;
-        if (code && code !== 'unavailable' && code !== 'cancelled') {
-          handleFirestoreError(error, OperationType.LIST, 'item_fixes');
-        }
-        onUpdate(getCachedFixes());
-      }
-    );
-
-    return unsubscribe;
-  } catch (err) {
-    console.warn('Item fixes subscription fallback to local cache:', err);
+  let active = true;
+  const handleFixEvent = () => {
+    if (!active) return;
     onUpdate(getCachedFixes());
-    return () => {};
+  };
+
+  if (typeof window !== 'undefined') {
+    window.addEventListener('secretarea_item_fixed', handleFixEvent);
   }
+
+  fetchItemFixesOnce()
+    .then((fixes) => {
+      if (!active || !fixes) return;
+      onUpdate(fixes);
+    })
+    .catch(() => {});
+
+  return () => {
+    active = false;
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('secretarea_item_fixed', handleFixEvent);
+    }
+  };
 }
 
 /**
