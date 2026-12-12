@@ -1063,78 +1063,89 @@ export function subscribeAdminPublicProfile(callback: (data: AdminPublicProfile)
     window.addEventListener('storage', handleStorageSync);
   }
 
-  try {
-    const adminDocRef = doc(db, 'system', 'admin_profile');
-    const unsub = onSnapshot(adminDocRef, (snap) => {
-      if (snap.exists()) {
-        const d = snap.data();
-        const photo = d.photoURL || d.avatarURL || getCachedAdminAvatar();
-        let displayName = d.displayName;
-        if (!displayName || displayName.trim() === '' || displayName === 'SecretArea Gamer') {
-          displayName = getCachedAdminName();
-        }
-        const bio = d.bio !== undefined && d.bio !== null ? d.bio : getCachedAdminBio();
-
-        if (photo) localStorage.setItem('secretarea_admin_avatar', photo);
-        if (displayName && displayName !== 'SecretArea Gamer') {
-          localStorage.setItem('secretarea_admin_name', displayName);
-        }
-        if (bio) localStorage.setItem('secretarea_admin_bio', bio);
-        if (d.bannerURL) localStorage.setItem('secretarea_admin_banner', d.bannerURL);
-
-        callback({
-          photoURL: photo,
-          avatarURL: photo,
-          displayName,
-          bio,
-          bannerURL: d.bannerURL || cachedBanner,
-          role: d.role || 'Root Admin',
-          rank: d.rank || 'Fenrir',
-          points: typeof d.points === 'number' ? d.points : 50000
-        });
+  let active = true;
+  const adminDocRef = doc(db, 'system', 'admin_profile');
+  getDoc(adminDocRef)
+    .then((snap) => {
+      if (!active || !snap.exists()) return;
+      const d = snap.data();
+      const photo = d.photoURL || d.avatarURL || getCachedAdminAvatar();
+      let displayName = d.displayName;
+      if (!displayName || displayName.trim() === '' || displayName === 'SecretArea Gamer') {
+        displayName = getCachedAdminName();
       }
-    }, (err) => {
-      console.warn("Firestore admin_profile subscription notice (handled):", err);
+      const bio = d.bio !== undefined && d.bio !== null ? d.bio : getCachedAdminBio();
+
+      if (photo) localStorage.setItem('secretarea_admin_avatar', photo);
+      if (displayName && displayName !== 'SecretArea Gamer') {
+        localStorage.setItem('secretarea_admin_name', displayName);
+      }
+      if (bio) localStorage.setItem('secretarea_admin_bio', bio);
+      if (d.bannerURL) localStorage.setItem('secretarea_admin_banner', d.bannerURL);
+
+      callback({
+        photoURL: photo,
+        avatarURL: photo,
+        displayName,
+        bio,
+        bannerURL: d.bannerURL || cachedBanner,
+        role: d.role || 'Root Admin',
+        rank: d.rank || 'Fenrir',
+        points: typeof d.points === 'number' ? d.points : 50000
+      });
+    })
+    .catch((err) => {
+      console.warn('Firestore admin_profile fetch notice (handled):', err?.message || err);
     });
 
-    return () => {
-      if (typeof window !== 'undefined') {
-        window.removeEventListener('secretarea_admin_profile_sync', handleLocalSync);
-        window.removeEventListener('storage', handleStorageSync);
-      }
-      unsub();
-    };
-  } catch (e) {
-    return () => {
-      if (typeof window !== 'undefined') {
-        window.removeEventListener('secretarea_admin_profile_sync', handleLocalSync);
-        window.removeEventListener('storage', handleStorageSync);
-      }
-    };
-  }
+  return () => {
+    active = false;
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('secretarea_admin_profile_sync', handleLocalSync);
+      window.removeEventListener('storage', handleStorageSync);
+    }
+  };
 }
 
 export function subscribeGlobalBanner(callback: (url: string) => void): () => void {
   const cached = localStorage.getItem('secretarea_global_banner') || '/images/userprofile.png';
   callback(cached);
 
-  try {
-    const bannerDocRef = doc(db, 'system', 'banner');
-    const unsub = onSnapshot(bannerDocRef, (snap) => {
+  const handleBannerSync = (e: any) => {
+    const nextUrl = e?.detail?.url || localStorage.getItem('secretarea_global_banner');
+    if (nextUrl) callback(nextUrl);
+  };
+
+  if (typeof window !== 'undefined') {
+    window.addEventListener('secretarea_global_banner_sync', handleBannerSync);
+  }
+
+  let active = true;
+  const bannerDocRef = doc(db, 'system', 'banner');
+  getDoc(bannerDocRef)
+    .then((snap) => {
+      if (!active) return;
       if (snap.exists() && snap.data()?.url) {
         const url = snap.data().url;
         localStorage.setItem('secretarea_global_banner', url);
         callback(url);
       }
-    }, () => {});
-    return unsub;
-  } catch (e) {
-    return () => {};
-  }
+    })
+    .catch(() => {});
+
+  return () => {
+    active = false;
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('secretarea_global_banner_sync', handleBannerSync);
+    }
+  };
 }
 
 export async function saveGlobalBanner(bannerURL: string, updatedBy: string): Promise<void> {
   localStorage.setItem('secretarea_global_banner', bannerURL);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('secretarea_global_banner_sync', { detail: { url: bannerURL } }));
+  }
   try {
     const bannerDocRef = doc(db, 'system', 'banner');
     await setDoc(bannerDocRef, {
