@@ -261,6 +261,8 @@ export const translations: Translations = {
     'Do I need to disable Secure Boot or use EfiGuard?': { en: 'Do I need to disable Secure Boot or use EfiGuard?', fr: 'Dois-je désactiver le Secure Boot ou utiliser EfiGuard ?', es: '¿Necesito desactivar Secure Boot o usar EfiGuard?', ar: 'هل أحتاج إلى تعطيل الإقلاع الآمن أو استخدام EfiGuard؟' },
     'SecretArea Says': { en: 'SecretArea Says', fr: 'SecretArea dit', es: 'SecretArea dice', ar: 'يقول SecretArea' },
     'N E X A 1337 Says': { en: 'SecretArea Says', fr: 'SecretArea dit', es: 'SecretArea dice', ar: 'يقول SecretArea' },
+    'Arabic DLC': { en: 'Arabic DLC', fr: 'DLC Arabe', es: 'DLC Árabe', ar: 'التعريب - Arabic DLC' },
+    'Package': { en: 'Package', fr: 'Paquet', es: 'Paquete', ar: 'حزمة' },
     'Direct Link': { en: 'Direct Link', fr: 'Lien direct', es: 'Enlace directo', ar: 'رابط مباشر' },
     'Recommendation': { en: 'Recommendation', fr: 'Recommandation', es: 'Recomendación', ar: 'توصية' },
     'Game Files': { en: 'Game Files', fr: 'Fichiers du jeu', es: 'Archivos del juego', ar: 'ملفات اللعبة' },
