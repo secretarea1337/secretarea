@@ -255,6 +255,12 @@ export function subscribePublishedBlogPosts(
       onUpdate(items);
     },
     (error) => {
+      const code = (error as any)?.code;
+      if (code === 'unavailable' || code === 'cancelled') {
+        const cached = getCachedBlogPosts();
+        if (cached.length > 0) onUpdate(cached);
+        return;
+      }
       // Fallback query without composite index requirement if index isn't built yet
       if (String(error?.message || '').toLowerCase().includes('index')) {
         const simpleQ = query(
@@ -271,6 +277,12 @@ export function subscribePublishedBlogPosts(
             onUpdate(items);
           },
           (err2) => {
+            const c2 = (err2 as any)?.code;
+            if (c2 === 'unavailable' || c2 === 'cancelled') {
+              const cached = getCachedBlogPosts();
+              if (cached.length > 0) onUpdate(cached);
+              return;
+            }
             try {
               handleBlogFirestoreError(err2, BlogOperationType.LIST, BLOG_COLLECTION);
             } catch (thrown) {
