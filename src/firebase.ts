@@ -23,7 +23,7 @@ export const firebaseConfig = {
 export const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 
 try {
-  setLogLevel('error');
+  setLogLevel('silent');
 } catch {}
 
 // Initialize Firebase Auth & Firestore
@@ -32,12 +32,75 @@ export const db = (() => {
   try {
     return initializeFirestore(app, {
       experimentalAutoDetectLongPolling: true,
+      useFetchStreams: false,
       ignoreUndefinedProperties: true
-    });
+    } as any);
   } catch {
     return getFirestore(app);
   }
 })();
+
+function decodeFirestoreRestValue(val: any): any {
+  if (!val || typeof val !== 'object') return undefined;
+  if ('nullValue' in val) return null;
+  if ('stringValue' in val) return String(val.stringValue);
+  if ('booleanValue' in val) return Boolean(val.booleanValue);
+  if ('integerValue' in val) return Number(val.integerValue);
+  if ('doubleValue' in val) return Number(val.doubleValue);
+  if ('timestampValue' in val) return String(val.timestampValue);
+  if ('arrayValue' in val) {
+    const values = val.arrayValue?.values;
+    return Array.isArray(values) ? values.map(decodeFirestoreRestValue) : [];
+  }
+  if ('mapValue' in val) {
+    return decodeFirestoreRestFields(val.mapValue?.fields);
+  }
+  return undefined;
+}
+
+export function decodeFirestoreRestFields(fields: Record<string, any> | undefined): Record<string, any> {
+  const result: Record<string, any> = {};
+  if (!fields || typeof fields !== 'object') return result;
+  for (const [key, raw] of Object.entries(fields)) {
+    const decoded = decodeFirestoreRestValue(raw);
+    if (decoded !== undefined) {
+      result[key] = decoded;
+    }
+  }
+  return result;
+}
+
+export async function fetchFirestoreDocRest(collectionPath: string, docId: string): Promise<Record<string, any> | null> {
+  try {
+    const url = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/${encodeURIComponent(collectionPath)}/${encodeURIComponent(docId)}?key=${encodeURIComponent(firebaseConfig.apiKey)}`;
+    const res = await fetch(url, { method: 'GET' });
+    if (!res.ok) return null;
+    const json = await res.json();
+    if (!json || !json.fields) return null;
+    return decodeFirestoreRestFields(json.fields);
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchFirestoreCollectionRest(collectionPath: string, pageSize = 300): Promise<Array<{ id: string; data: Record<string, any> }>> {
+  try {
+    const url = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/${encodeURIComponent(collectionPath)}?pageSize=${pageSize}&key=${encodeURIComponent(firebaseConfig.apiKey)}`;
+    const res = await fetch(url, { method: 'GET' });
+    if (!res.ok) return [];
+    const json = await res.json();
+    if (!json || !Array.isArray(json.documents)) return [];
+    return json.documents
+      .map((d: any) => {
+        const nameParts = typeof d?.name === 'string' ? d.name.split('/') : [];
+        const id = nameParts[nameParts.length - 1] || '';
+        return { id, data: decodeFirestoreRestFields(d?.fields) };
+      })
+      .filter((entry: { id: string; data: Record<string, any> }) => Boolean(entry.id));
+  } catch {
+    return [];
+  }
+}
 
 // Augment auth instance to preserve compatibility with existing call sites
 if (typeof (auth as any).onAuthStateChanged !== 'function') {
