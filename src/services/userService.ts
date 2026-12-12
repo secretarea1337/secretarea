@@ -1,4 +1,4 @@
-import { db, auth } from '../firebase';
+import { db, auth, fetchFirestoreDocRest } from '../firebase';
 import { 
   doc, 
   getDoc, 
@@ -995,6 +995,44 @@ export function getCachedAdminName(): string {
   }
 }
 
+let adminProfilePromise: Promise<Record<string, any> | null> | null = null;
+let adminProfileLastFetchedAt = 0;
+let adminProfileMemoryCache: Record<string, any> | null = null;
+
+async function fetchAdminPublicProfileOnce(): Promise<Record<string, any> | null> {
+  const now = Date.now();
+  if (adminProfileMemoryCache && now - adminProfileLastFetchedAt < 60_000) {
+    return adminProfileMemoryCache;
+  }
+  if (adminProfilePromise) {
+    return adminProfilePromise;
+  }
+  adminProfilePromise = (async () => {
+    try {
+      const adminDocRef = doc(db, 'system', 'admin_profile');
+      const snap = await getDoc(adminDocRef);
+      if (snap.exists()) {
+        const d = snap.data();
+        adminProfileMemoryCache = d;
+        adminProfileLastFetchedAt = Date.now();
+        return d;
+      }
+    } catch {
+      // Fallback to Firestore REST API when WebChannel transport is offline/unavailable
+    }
+    const restDoc = await fetchFirestoreDocRest('system', 'admin_profile');
+    if (restDoc) {
+      adminProfileMemoryCache = restDoc;
+      adminProfileLastFetchedAt = Date.now();
+      return restDoc;
+    }
+    return null;
+  })().finally(() => {
+    adminProfilePromise = null;
+  });
+  return adminProfilePromise;
+}
+
 export function subscribeAdminPublicProfile(callback: (data: AdminPublicProfile) => void): () => void {
   // Clear any obsolete hardcoded 'SecretArea Gamer' placeholder in local storage
   try {
@@ -1064,14 +1102,12 @@ export function subscribeAdminPublicProfile(callback: (data: AdminPublicProfile)
   }
 
   let active = true;
-  const adminDocRef = doc(db, 'system', 'admin_profile');
-  getDoc(adminDocRef)
-    .then((snap) => {
-      if (!active || !snap.exists()) return;
-      const d = snap.data();
+  fetchAdminPublicProfileOnce()
+    .then((d) => {
+      if (!active || !d) return;
       const photo = d.photoURL || d.avatarURL || getCachedAdminAvatar();
       let displayName = d.displayName;
-      if (!displayName || displayName.trim() === '' || displayName === 'SecretArea Gamer') {
+      if (!displayName || String(displayName).trim() === '' || displayName === 'SecretArea Gamer') {
         displayName = getCachedAdminName();
       }
       const bio = d.bio !== undefined && d.bio !== null ? d.bio : getCachedAdminBio();
@@ -1094,9 +1130,7 @@ export function subscribeAdminPublicProfile(callback: (data: AdminPublicProfile)
         points: typeof d.points === 'number' ? d.points : 50000
       });
     })
-    .catch((err) => {
-      console.warn('Firestore admin_profile fetch notice (handled):', err?.message || err);
-    });
+    .catch(() => {});
 
   return () => {
     active = false;
@@ -1105,6 +1139,39 @@ export function subscribeAdminPublicProfile(callback: (data: AdminPublicProfile)
       window.removeEventListener('storage', handleStorageSync);
     }
   };
+}
+
+let globalBannerPromise: Promise<string | null> | null = null;
+let globalBannerLastFetchedAt = 0;
+
+async function fetchGlobalBannerOnce(): Promise<string | null> {
+  const now = Date.now();
+  if (now - globalBannerLastFetchedAt < 60_000) {
+    return localStorage.getItem('secretarea_global_banner');
+  }
+  if (globalBannerPromise) return globalBannerPromise;
+  globalBannerPromise = (async () => {
+    try {
+      const bannerDocRef = doc(db, 'system', 'banner');
+      const snap = await getDoc(bannerDocRef);
+      if (snap.exists() && snap.data()?.url) {
+        const url = String(snap.data().url);
+        globalBannerLastFetchedAt = Date.now();
+        return url;
+      }
+    } catch {
+      // Fallback to Firestore REST API
+    }
+    const restDoc = await fetchFirestoreDocRest('system', 'banner');
+    if (restDoc?.url) {
+      globalBannerLastFetchedAt = Date.now();
+      return String(restDoc.url);
+    }
+    return null;
+  })().finally(() => {
+    globalBannerPromise = null;
+  });
+  return globalBannerPromise;
 }
 
 export function subscribeGlobalBanner(callback: (url: string) => void): () => void {
@@ -1121,15 +1188,11 @@ export function subscribeGlobalBanner(callback: (url: string) => void): () => vo
   }
 
   let active = true;
-  const bannerDocRef = doc(db, 'system', 'banner');
-  getDoc(bannerDocRef)
-    .then((snap) => {
-      if (!active) return;
-      if (snap.exists() && snap.data()?.url) {
-        const url = snap.data().url;
-        localStorage.setItem('secretarea_global_banner', url);
-        callback(url);
-      }
+  fetchGlobalBannerOnce()
+    .then((url) => {
+      if (!active || !url) return;
+      localStorage.setItem('secretarea_global_banner', url);
+      callback(url);
     })
     .catch(() => {});
 
