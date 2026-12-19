@@ -262,6 +262,7 @@ export const translations: Translations = {
     'SecretArea Says': { en: 'SecretArea Says', fr: 'SecretArea dit', es: 'SecretArea dice', ar: 'يقول SecretArea' },
     'N E X A 1337 Says': { en: 'SecretArea Says', fr: 'SecretArea dit', es: 'SecretArea dice', ar: 'يقول SecretArea' },
     'Arabic DLC': { en: 'Arabic DLC', fr: 'DLC Arabe', es: 'DLC Árabe', ar: 'التعريب - Arabic DLC' },
+    'MODs': { en: 'MODs', fr: 'MODs', es: 'MODs', ar: 'المودات - MODs' },
     'Package': { en: 'Package', fr: 'Paquet', es: 'Paquete', ar: 'حزمة' },
     'Direct Link': { en: 'Direct Link', fr: 'Lien direct', es: 'Enlace directo', ar: 'رابط مباشر' },
     'Recommendation': { en: 'Recommendation', fr: 'Recommandation', es: 'Recomendación', ar: 'توصية' },
