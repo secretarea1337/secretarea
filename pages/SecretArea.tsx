@@ -715,6 +715,7 @@ export interface ResourceItem {
     ankerParts: { id: number, link: string, note?: string }[];
     secretareaParts?: { id: number, link: string, note?: string }[];
     arabicDlcParts?: { id: number, link: string, note?: string }[];
+    modParts?: { id: number, link: string, note?: string }[];
     dodiParts?: { id: number, link: string, note?: string }[];
     skidrowParts?: { id: number, link: string, note?: string }[];
     steamripParts?: { id: number, link: string, note?: string }[];
@@ -3783,7 +3784,7 @@ export const ResourceDetailModal: React.FC<{
         languages: 'English',
         repackBy: '',
         galleryImages: [],
-        links: { parts: [], mirrors: [], ankerParts: [], secretareaParts: [], arabicDlcParts: [] },
+        links: { parts: [], mirrors: [], ankerParts: [], secretareaParts: [], arabicDlcParts: [], modParts: [] },
         isFree: true
       };
     }
@@ -3822,6 +3823,7 @@ export const ResourceDetailModal: React.FC<{
       (current.links?.ankerParts && current.links.ankerParts.length > 0) || 
       (current.links?.secretareaParts && current.links.secretareaParts.length > 0) || 
       (current.links?.arabicDlcParts && current.links.arabicDlcParts.length > 0) || 
+      (current.links?.modParts && current.links.modParts.length > 0) || 
       (current.links?.dodiParts && current.links.dodiParts.length > 0) || 
       (current.links?.skidrowParts && current.links.skidrowParts.length > 0) || 
       (current.links?.steamripParts && current.links.steamripParts.length > 0) || 
@@ -3891,7 +3893,7 @@ export const ResourceDetailModal: React.FC<{
           name: resolvedName,
           category: resolvedCategory,
           coverImage: (found.coverImage && !found.coverImage.includes('unsplash.com')) ? found.coverImage : (current.coverImage || found.coverImage),
-          links: (found.links && (found.links.full || found.links.mirrors?.length || found.links.parts?.length || found.links.ankerParts?.length || found.links.secretareaParts?.length || found.links.arabicDlcParts?.length || found.links.dodiParts?.length || found.links.skidrowParts?.length || found.links.steamripParts?.length)) ? found.links : (current.links || { parts: [], mirrors: [], ankerParts: [], secretareaParts: [], arabicDlcParts: [], dodiParts: [], skidrowParts: [], steamripParts: [] }),
+          links: (found.links && (found.links.full || found.links.mirrors?.length || found.links.parts?.length || found.links.ankerParts?.length || found.links.secretareaParts?.length || found.links.arabicDlcParts?.length || found.links.modParts?.length || found.links.dodiParts?.length || found.links.skidrowParts?.length || found.links.steamripParts?.length)) ? found.links : (current.links || { parts: [], mirrors: [], ankerParts: [], secretareaParts: [], arabicDlcParts: [], modParts: [], dodiParts: [], skidrowParts: [], steamripParts: [] }),
           description: found.description || current.description,
           repackSize: found.repackSize || current.repackSize,
           originalSize: found.originalSize || current.originalSize,
@@ -3940,7 +3942,7 @@ export const ResourceDetailModal: React.FC<{
 
   // Ensure safe fallback for links to prevent uncaught TypeErrors if links object is missing
   if (item && !item.links) {
-    (item as any).links = { parts: [], mirrors: [], ankerParts: [], secretareaParts: [], arabicDlcParts: [], dodiParts: [], skidrowParts: [], steamripParts: [] };
+    (item as any).links = { parts: [], mirrors: [], ankerParts: [], secretareaParts: [], arabicDlcParts: [], modParts: [], dodiParts: [], skidrowParts: [], steamripParts: [] };
   }
 
   useEffect(() => {
@@ -5808,6 +5810,46 @@ export const ResourceDetailModal: React.FC<{
                   </div>
                   )}
 
+                  {/* MODs Section */}
+                  {item.links?.modParts && item.links.modParts.length > 0 && (
+                  <div className="py-6 sm:py-12 border-t border-slate-200 dark:border-slate-800" id="mods">
+                      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+                          <div className="flex items-center gap-4">
+                              <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-violet-500/10 text-violet-500">
+                                  <Icon name="Wrench" size={20} />
+                              </div>
+                              <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+                                  {t('MODs')}
+                              </h3>
+                          </div>
+                          <span className="px-3 py-1 rounded-full bg-violet-500/10 text-violet-600 dark:text-violet-400 border border-violet-500/20 text-xs font-bold">
+                              {item.links.modParts.length} {item.links.modParts.length === 1 ? t('Package') : t('Packages')}
+                          </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5">
+                          {item.links.modParts.map((part, idx) => (
+                              <DownloadButton
+                                  key={`mod_part_${part.id}_${idx}`}
+                                  label={`MOD ${part.id}`}
+                                  sub={t('MODs')}
+                                  href={part.link}
+                                  icon="Wolf"
+                                  customIcon={<img src="/images/logo01.png" alt="SecretArea" className="w-7 h-7 sm:w-8 sm:h-8 object-contain" />}
+                                  badge="SecretArea"
+                                  secondary
+                                  note={part.note}
+                                  onNoteClick={(note) => setNoteModalContent(note)}
+                                  onClick={/^magnet:/i.test(part.link) ? (e) => {
+                                    e.preventDefault();
+                                    setTorrentWarningLink(part.link);
+                                  } : undefined}
+                              />
+                          ))}
+                      </div>
+                  </div>
+                  )}
+
               </div>
           </div>
 
@@ -7252,7 +7294,7 @@ const SecretArea: React.FC<SecretAreaProps> = ({ isTerminalRoute = false }) => {
           repackBy: gd.repackBy || '',
           galleryImages: gd.galleryImages || [gd.coverImage || ''],
           isFree: true,
-          links: gd.links || { parts: [], mirrors: [], ankerParts: [], secretareaParts: [], arabicDlcParts: [] }
+          links: gd.links || { parts: [], mirrors: [], ankerParts: [], secretareaParts: [], arabicDlcParts: [], modParts: [] }
         } as ResourceItem;
       }
 
@@ -8497,6 +8539,7 @@ const SecretArea: React.FC<SecretAreaProps> = ({ isTerminalRoute = false }) => {
           const ankerArr: { id: number, link: string, note?: string }[] = [];
           const secretareaArr: { id: number, link: string, note?: string }[] = [];
           const arabicDlcArr: { id: number, link: string, note?: string }[] = [];
+          const modArr: { id: number, link: string, note?: string }[] = [];
           const dodiArr: { id: number, link: string, note?: string }[] = [];
           const skidrowArr: { id: number, link: string, note?: string }[] = [];
           const steamripArr: { id: number, link: string, note?: string }[] = [];
@@ -8684,6 +8727,55 @@ const SecretArea: React.FC<SecretAreaProps> = ({ isTerminalRoute = false }) => {
                   const ext = extractNote(String(singleArabicDlc));
                   const colNote = (getVal('arabicDlcNote') || getVal('dlcNote') || '').toString().trim();
                   arabicDlcArr.push({
+                      id: 1,
+                      link: ext.link,
+                      note: ext.note || colNote || undefined
+                  });
+              }
+          }
+
+          // MODs Columns ("MOD 1", "MOD 2", "MOD 3", ...)
+          const seenModIds = new Set<number>();
+          Object.keys(row).forEach(rawKey => {
+              const cleanKey = rawKey.toLowerCase().replace(/[^a-z0-9]/g, '');
+              const modMatch = cleanKey.match(/^mods?(\d+)$/);
+              if (modMatch) {
+                  const idxNum = parseInt(modMatch[1], 10);
+                  if (!seenModIds.has(idxNum)) {
+                      const rawCell = String(row[rawKey] || '').trim();
+                      if (rawCell) {
+                          const paddedNum = String(idxNum).padStart(2, '0');
+                          const extracted = extractNote(rawCell);
+                          const colNote = (
+                              getVal(`modNote${idxNum}`) ||
+                              getVal(`modNote${paddedNum}`) ||
+                              getVal(`modNotes${idxNum}`) ||
+                              getVal(`modNotes${paddedNum}`) ||
+                              getVal(`mod${idxNum}Note`) ||
+                              getVal(`mod${paddedNum}Note`) ||
+                              getVal(`mod${idxNum}Notes`) ||
+                              getVal(`mod${paddedNum}Notes`) ||
+                              getVal(`modsNote${idxNum}`) ||
+                              getVal(`modsNote${paddedNum}`) ||
+                              ''
+                          ).toString().trim();
+                          modArr.push({
+                              id: idxNum,
+                              link: extracted.link,
+                              note: extracted.note || colNote || undefined
+                          });
+                          seenModIds.add(idxNum);
+                      }
+                  }
+              }
+          });
+          modArr.sort((a, b) => a.id - b.id);
+          if (modArr.length === 0) {
+              const singleMod = getVal('mod') || getVal('mods');
+              if (singleMod && /^(https?:\/\/|magnet:\?)/i.test(String(singleMod).trim())) {
+                  const ext = extractNote(String(singleMod));
+                  const colNote = (getVal('modNote') || getVal('modsNote') || '').toString().trim();
+                  modArr.push({
                       id: 1,
                       link: ext.link,
                       note: ext.note || colNote || undefined
@@ -8941,6 +9033,7 @@ const SecretArea: React.FC<SecretAreaProps> = ({ isTerminalRoute = false }) => {
               ankerParts: ankerArr,
               secretareaParts: secretareaArr,
               arabicDlcParts: arabicDlcArr,
+              modParts: modArr,
               dodiParts: dodiArr,
               skidrowParts: skidrowArr,
               steamripParts: steamripArr,
@@ -9279,6 +9372,124 @@ const SecretArea: React.FC<SecretAreaProps> = ({ isTerminalRoute = false }) => {
               mergedMap.set(p.id, prev ? { ...p, note: p.note || prev.note } : p);
             });
             matched.links.arabicDlcParts = Array.from(mergedMap.values()).sort((a, b) => a.id - b.id);
+          }
+        }
+      });
+    });
+
+    // Merge dedicated MODs tabs: "MODs", "MOD", "MOD 1", "MOD 2", ...
+    const modTabKeys = Object.keys(data)
+      .filter(tabKey => /^mods?(\d*)$/i.test(tabKey.toLowerCase().replace(/[^a-z0-9]/g, '')))
+      .sort((a, b) => {
+        const numA = parseInt(a.replace(/\D/g, '') || '0', 10);
+        const numB = parseInt(b.replace(/\D/g, '') || '0', 10);
+        return numA - numB;
+      });
+
+    modTabKeys.forEach(tabKey => {
+      const normKey = tabKey.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const tabNumMatch = normKey.match(/^mods?(\d+)$/);
+      const tabPartNum = tabNumMatch ? parseInt(tabNumMatch[1], 10) : null;
+      const rows = data[tabKey];
+      if (!Array.isArray(rows)) return;
+
+      rows.forEach((row: any) => {
+        if (!row || typeof row !== 'object') return;
+        const getVal = (k: string) => {
+          const nk = k.toLowerCase().replace(/[^a-z0-9]/g, '');
+          const found = Object.keys(row).find(x => x.toLowerCase().replace(/[^a-z0-9]/g, '') === nk);
+          return found ? String(row[found] || '').trim() : '';
+        };
+
+        const rowName = getVal('name') || getVal('title') || getVal('game') || '';
+        const rowId = getVal('id') || getVal('gameId') || '';
+        if (!rowName && !rowId) return;
+
+        const extractedParts: { id: number, link: string, note?: string }[] = [];
+        const seenIds = new Set<number>();
+
+        Object.keys(row).forEach(rawKey => {
+          const cleanKey = rawKey.toLowerCase().replace(/[^a-z0-9]/g, '');
+          const m = cleanKey.match(/^mods?(\d+)$/);
+          if (m) {
+            const idxNum = parseInt(m[1], 10);
+            const rawVal = String(row[rawKey] || '').trim();
+            if (rawVal && !seenIds.has(idxNum)) {
+              const ext = extractNoteFromTabCell(rawVal);
+              const paddedNum = String(idxNum).padStart(2, '0');
+              const colNote = (
+                getVal(`modNote${idxNum}`) ||
+                getVal(`modNote${paddedNum}`) ||
+                getVal(`mod${idxNum}Note`) ||
+                getVal(`mod${paddedNum}Note`) ||
+                getVal(`note${idxNum}`) ||
+                getVal(`note${paddedNum}`) ||
+                getVal('notes') ||
+                getVal('note') ||
+                ''
+              ).trim();
+              extractedParts.push({ id: idxNum, link: ext.link, note: ext.note || colNote || undefined });
+              seenIds.add(idxNum);
+            }
+          }
+        });
+
+        if (extractedParts.length === 0) {
+          if (tabPartNum !== null) {
+            const rawVal = getVal('link') || getVal('url') || getVal('download') || getVal('full') || getVal('mod') || getVal('mods') || getVal('part1') || getVal('mirror1');
+            if (rawVal) {
+              const ext = extractNoteFromTabCell(rawVal);
+              const paddedTab = String(tabPartNum).padStart(2, '0');
+              const colNote = (
+                getVal('notes') ||
+                getVal('note') ||
+                getVal(`note${tabPartNum}`) ||
+                getVal(`note${paddedTab}`) ||
+                getVal('modNote') ||
+                getVal('modsNote') ||
+                ''
+              ).trim();
+              extractedParts.push({ id: tabPartNum, link: ext.link, note: ext.note || colNote || undefined });
+            }
+          } else {
+            for (let i = 1; i <= 50; i++) {
+              const paddedI = String(i).padStart(2, '0');
+              const rawVal = getVal(`part${i}`) || getVal(`part${paddedI}`) || getVal(`link${i}`) || getVal(`link${paddedI}`) || (i === 1 ? (getVal('link') || getVal('url') || getVal('download') || getVal('full') || getVal('mod') || getVal('mods')) : '');
+              if (rawVal) {
+                const ext = extractNoteFromTabCell(rawVal);
+                const colNote = (getVal(`note${i}`) || getVal(`note${paddedI}`) || getVal(`notes${i}`) || (i === 1 ? (getVal('notes') || getVal('note')) : '') || '').trim();
+                extractedParts.push({ id: i, link: ext.link, note: ext.note || colNote || undefined });
+              }
+            }
+          }
+        }
+
+        if (extractedParts.length === 0) return;
+
+        const cleanRowName = rowName.toLowerCase().replace(/[^a-z0-9]/g, '');
+        const rowCatHint = (getVal('category') || getVal('type') || '').toLowerCase();
+        const categoriesToCheck = (['game', 'hypervisor', 'steamtools', 'architect', 'extra', 'ps5'] as const);
+        for (const cat of categoriesToCheck) {
+          if (rowCatHint && !cat.includes(rowCatHint) && !rowCatHint.includes(cat)) continue;
+          const matched = transformed[cat].find(item => {
+            if (rowId) {
+              const itemLow = item.id.toLowerCase();
+              const rowLow = rowId.toLowerCase();
+              if (itemLow === rowLow || item.gameId?.toLowerCase() === rowLow) return true;
+              if (/^\d+$/.test(rowLow) && (cat === 'game' || Boolean(rowCatHint)) && itemLow.replace(/^[a-z]+/, '') === rowLow) return true;
+            }
+            if (cleanRowName && item.name.toLowerCase().replace(/[^a-z0-9]/g, '') === cleanRowName) return true;
+            return false;
+          });
+          if (matched) {
+            const existing = matched.links.modParts || [];
+            const mergedMap = new Map<number, { id: number, link: string, note?: string }>();
+            existing.forEach(p => mergedMap.set(p.id, p));
+            extractedParts.forEach(p => {
+              const prev = mergedMap.get(p.id);
+              mergedMap.set(p.id, prev ? { ...p, note: p.note || prev.note } : p);
+            });
+            matched.links.modParts = Array.from(mergedMap.values()).sort((a, b) => a.id - b.id);
           }
         }
       });
